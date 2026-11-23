@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { profileData } from "@/content/profile";
+import { switchThemeWithAnimation } from "@/lib/theme";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 interface CommandItem {
@@ -115,19 +116,10 @@ export function CommandPalette({
       subtitle: "Switch between Atelier Dark and Ivory Light themes",
       badge: "THEME",
       action: () => {
-        const currentTheme =
-          document.documentElement.getAttribute("data-theme") === "light"
-            ? "light"
-            : "dark";
-        const nextTheme = currentTheme === "dark" ? "light" : "dark";
-        localStorage.setItem("theme", nextTheme);
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        if (nextTheme === "dark") {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
         handleClose();
+        setTimeout(() => {
+          switchThemeWithAnimation();
+        }, 120);
       },
     },
 
