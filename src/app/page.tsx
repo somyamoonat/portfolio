@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-canvas text-text-primary">
+    <div id="top" className="min-h-screen flex flex-col bg-transparent text-text-primary">
       {/* Accessible Skip-to-content Link */}
       <a
         href="#main-content"

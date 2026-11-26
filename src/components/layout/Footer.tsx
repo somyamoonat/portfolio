@@ -16,7 +16,7 @@ export function Footer() {
   return (
     <footer
       role="contentinfo"
-      className="py-12 border-t border-border-hairline bg-canvas text-text-muted font-mono text-xs"
+      className="py-12 border-t border-border-hairline bg-canvas/75 backdrop-blur-xs text-text-muted font-mono text-xs"
     >
       <Container>
         <FadeIn>

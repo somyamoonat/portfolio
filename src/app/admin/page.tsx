@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-text-primary">
+    <div className="min-h-screen flex flex-col bg-transparent text-text-primary">
       <Header />
 
       <main className="flex-1 py-10 sm:py-16">

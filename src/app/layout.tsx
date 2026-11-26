@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { profileData } from "@/content/profile";
+import { TronTilesBackground } from "@/components/ui/TronTilesBackground";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -207,9 +208,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-canvas text-text-primary antialiased font-sans">
+      <body className="relative min-h-full flex flex-col bg-canvas text-text-primary antialiased font-sans">
+        <TronTilesBackground />
         <div className="film-grain" aria-hidden="true" />
-        {children}
+        <div className="relative z-10 min-h-full flex-1 flex flex-col">
+          {children}
+        </div>
       </body>
     </html>
   );

@@ -135,7 +135,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-text-primary">
+    <div className="min-h-screen flex flex-col bg-transparent text-text-primary">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
