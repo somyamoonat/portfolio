@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { profileData } from "@/content/profile";
+import { profileData, type Project } from "@/content/profile";
 import { switchThemeWithAnimation } from "@/lib/theme";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
@@ -27,19 +27,13 @@ function getServerMountedSnapshot() {
   return false;
 }
 
-export function CommandPalette({
-  isOpen,
+function CommandPaletteDialog({
+  projects,
   onClose,
 }: {
-  isOpen: boolean;
+  projects: Project[];
   onClose: () => void;
 }) {
-  const isMounted = useSyncExternalStore(
-    subscribeMounted,
-    getMountedSnapshot,
-    getServerMountedSnapshot
-  );
-
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
@@ -49,34 +43,28 @@ export function CommandPalette({
   const shouldReduceMotion = useReducedMotion();
 
   const handleClose = useCallback(() => {
-    setQuery("");
-    setSelectedIndex(0);
-    setCopiedNotice(null);
     onClose();
   }, [onClose]);
 
-  // Focus input when palette opens
   useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 30);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 30);
+    return () => clearTimeout(timer);
+  }, []);
 
-  // Lock body scroll when palette is active
   useEffect(() => {
-    if (isOpen) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-  }, [isOpen]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
 
-  // Construct items
+  const hasEndorsements = profileData.testimonials.length > 0;
+  const writingIndex = hasEndorsements ? "07" : "06";
+  const contactIndex = hasEndorsements ? "08" : "07";
+
   const items: CommandItem[] = [
     // --- Actions ---
     {
@@ -150,18 +138,18 @@ export function CommandPalette({
       id: "nav-architecture",
       category: "Navigation",
       title: "01.B / Architecture & Code Console",
-      subtitle: "Inspect real WebAssembly, SQLite, and Next.js 15 route snippets",
+      subtitle: "Inspect WebAssembly, App Router webhook, and Godot 4 patterns",
       badge: "CODE",
       action: () => {
         handleClose();
-        router.push("/#work");
+        router.push("/#architecture");
       },
     },
     {
       id: "nav-about",
       category: "Navigation",
       title: "02 / About & Philosophy",
-      subtitle: "Engineering background, technical values, and metrics",
+      subtitle: "Engineering background, technical values, and focus areas",
       badge: "SECTION",
       action: () => {
         handleClose();
@@ -193,29 +181,33 @@ export function CommandPalette({
     {
       id: "nav-skills",
       category: "Navigation",
-      title: "05 / Technical Skills",
-      subtitle: "Languages, machine learning stacks, and web systems",
+      title: "05 / Technical Skills & DSA",
+      subtitle: "Languages, machine learning stacks, and coding platforms",
       badge: "SECTION",
       action: () => {
         handleClose();
         router.push("/#skills");
       },
     },
-    {
-      id: "nav-endorsements",
-      category: "Navigation",
-      title: "06 / Endorsements & Vouches",
-      subtitle: "Mentors, collaborators, and leadership references",
-      badge: "SECTION",
-      action: () => {
-        handleClose();
-        router.push("/#endorsements");
-      },
-    },
+    ...(hasEndorsements
+      ? [
+          {
+            id: "nav-endorsements",
+            category: "Navigation" as const,
+            title: "06 / Endorsements & Vouches",
+            subtitle: "Mentors, collaborators, and leadership references",
+            badge: "SECTION",
+            action: () => {
+              handleClose();
+              router.push("/#endorsements");
+            },
+          },
+        ]
+      : []),
     {
       id: "nav-writing",
       category: "Navigation",
-      title: "07 / Perspectives & Writing",
+      title: `${writingIndex} / Perspectives & Writing`,
       subtitle: "Technical articles, architecture teardowns, and essays",
       badge: "SECTION",
       action: () => {
@@ -226,7 +218,7 @@ export function CommandPalette({
     {
       id: "nav-contact",
       category: "Navigation",
-      title: "08 / Contact & Inquiry",
+      title: `${contactIndex} / Contact & Inquiry`,
       subtitle: "Send direct note or copy contact coordinates",
       badge: "SECTION",
       action: () => {
@@ -236,15 +228,15 @@ export function CommandPalette({
     },
 
     // --- Projects ---
-    ...profileData.projects.map((project) => ({
+    ...projects.map((project) => ({
       id: `project-${project.slug}`,
       category: "Projects" as const,
       title: project.title,
       subtitle: `${project.category} (${project.year}) — ${project.tagline}`,
-      badge: project.liveUrl ? "LIVE APP" : "DOSSIER",
+      badge: project.liveUrl ? "LIVE + CASE" : "CASE STUDY",
       action: () => {
         handleClose();
-        router.push(`/#work`);
+        router.push(`/work/${project.slug}`);
       },
     })),
 
@@ -317,7 +309,6 @@ export function CommandPalette({
     },
   ];
 
-  // Filtering based on query
   const cleanQuery = query.trim().toLowerCase();
   const filteredItems = cleanQuery
     ? items.filter((item) => {
@@ -326,10 +317,7 @@ export function CommandPalette({
       })
     : items;
 
-  // Handle keyboard navigation inside the palette
   useEffect(() => {
-    if (!isOpen) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -356,9 +344,8 @@ export function CommandPalette({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, filteredItems, selectedIndex, handleClose]);
+  }, [filteredItems, selectedIndex, handleClose]);
 
-  // Keep selected item scrolled into view
   useEffect(() => {
     if (!listRef.current) return;
     const activeEl = listRef.current.querySelector<HTMLElement>("[data-selected='true']");
@@ -367,164 +354,200 @@ export function CommandPalette({
     }
   }, [selectedIndex]);
 
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Palette"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 pb-8"
+    >
+      {/* Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.18 }}
+        onClick={handleClose}
+        className="fixed inset-0 bg-canvas/75 backdrop-blur-md"
+        aria-hidden="true"
+      />
+
+      {/* Modal Container */}
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
+        transition={{ type: "spring", stiffness: 420, damping: 30 }}
+        className="relative w-full max-w-xl bg-surface border border-border-strong shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+      >
+        {/* Search Input Bar */}
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border-hairline bg-surface-subtle/30">
+          <span className="font-mono text-xs text-text-muted select-none">⌘</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            placeholder="Type a command or jump to section..."
+            className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted outline-none font-sans"
+            aria-label="Search command palette"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setSelectedIndex(0);
+                inputRef.current?.focus();
+              }}
+              className="font-mono text-[10px] text-text-muted hover:text-text-primary uppercase tracking-wider px-1.5 py-0.5 rounded-xs cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+          <kbd className="hidden sm:inline-block font-mono text-[10px] text-text-muted bg-surface border border-border-subtle px-1.5 py-0.5 rounded-xs select-none">
+            ESC
+          </kbd>
+        </div>
+
+        {/* Copied Notification Pill */}
+        {copiedNotice && (
+          <div className="bg-accent text-on-accent px-4 py-1.5 text-xs font-mono tracking-wider flex items-center justify-between font-medium">
+            <span>{copiedNotice}</span>
+            <span className="text-[10px] opacity-90">✓</span>
+          </div>
+        )}
+
+        {/* Results List */}
+        <div
+          ref={listRef}
+          role="listbox"
+          className="flex-1 overflow-y-auto divide-y divide-border-hairline/40 overscroll-contain py-1"
+        >
+          {filteredItems.length === 0 ? (
+            <div className="py-12 px-6 text-center text-text-muted text-xs font-mono">
+              No matching commands, sections, or projects found for &ldquo;{query}&rdquo;
+            </div>
+          ) : (
+            filteredItems.map((item, index) => {
+              const isSelected = index === selectedIndex;
+              return (
+                <div
+                  key={item.id}
+                  role="option"
+                  aria-selected={isSelected}
+                  data-selected={isSelected}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  onClick={item.action}
+                  className={`group px-4 py-2.5 flex items-center justify-between cursor-pointer transition-colors ${
+                    isSelected
+                      ? "bg-accent/10 border-l-2 border-accent pl-[14px]"
+                      : "hover:bg-surface-subtle/60 border-l-2 border-transparent"
+                  }`}
+                >
+                  <div className="flex flex-col min-w-0 pr-3">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`font-mono text-xs tracking-tight truncate ${
+                          isSelected ? "text-accent font-medium" : "text-text-primary"
+                        }`}
+                      >
+                        {item.title}
+                      </span>
+                      {item.badge && (
+                        <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-xs bg-surface-subtle border border-border-hairline text-text-muted group-hover:text-text-secondary">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    {item.subtitle && (
+                      <span className="text-[11px] text-text-muted truncate mt-0.5">
+                        {item.subtitle}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {item.shortcut && (
+                      <kbd className="font-mono text-[10px] text-text-muted bg-surface border border-border-hairline px-1.5 py-0.5 rounded-xs">
+                        {item.shortcut}
+                      </kbd>
+                    )}
+                    <span
+                      className={`font-mono text-xs select-none transition-transform ${
+                        isSelected ? "text-accent translate-x-0.5" : "text-border-subtle"
+                      }`}
+                    >
+                      →
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer Bar with Keyboard Cheatsheet */}
+        <div className="px-4 py-2 border-t border-border-hairline bg-surface-subtle/50 flex items-center justify-between font-mono text-[10px] text-text-muted">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1 py-0.5 bg-surface border border-border-subtle rounded-xs">↑</kbd>
+              <kbd className="px-1 py-0.5 bg-surface border border-border-subtle rounded-xs">↓</kbd>
+              <span>navigate</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1 py-0.5 bg-surface border border-border-subtle rounded-xs">↵</kbd>
+              <span>select</span>
+            </span>
+          </div>
+          <span className="tracking-widest uppercase">
+            {filteredItems.length} {filteredItems.length === 1 ? "RESULT" : "RESULTS"}
+          </span>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+export function CommandPalette({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const isMounted = useSyncExternalStore(
+    subscribeMounted,
+    getMountedSnapshot,
+    getServerMountedSnapshot
+  );
+
+  const [projects, setProjects] = useState<Project[]>(profileData.projects);
+
+  useEffect(() => {
+    const handleProjectsUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<Project[]>;
+      if (customEvent.detail && Array.isArray(customEvent.detail)) {
+        setProjects(customEvent.detail);
+      }
+    };
+    window.addEventListener("projects-updated", handleProjectsUpdate);
+    return () => window.removeEventListener("projects-updated", handleProjectsUpdate);
+  }, []);
+
   if (!isMounted) return null;
 
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command Palette"
-          className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 pb-8"
-        >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.18 }}
-            onClick={handleClose}
-            className="fixed inset-0 bg-canvas/75 backdrop-blur-md"
-            aria-hidden="true"
-          />
-
-          {/* Modal Container */}
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            className="relative w-full max-w-xl bg-surface border border-border-strong shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
-          >
-            {/* Search Input Bar */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border-hairline bg-surface-subtle/30">
-              <span className="font-mono text-xs text-text-muted select-none">⌘</span>
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSelectedIndex(0);
-                }}
-                placeholder="Type a command or jump to section..."
-                className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted outline-none font-sans"
-                aria-label="Search command palette"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    inputRef.current?.focus();
-                  }}
-                  className="font-mono text-[10px] text-text-muted hover:text-text-primary uppercase tracking-wider px-1.5 py-0.5 rounded-xs"
-                >
-                  Clear
-                </button>
-              )}
-              <kbd className="hidden sm:inline-block font-mono text-[10px] text-text-muted bg-surface border border-border-subtle px-1.5 py-0.5 rounded-xs select-none">
-                ESC
-              </kbd>
-            </div>
-
-            {/* Copied Notification Pill */}
-            {copiedNotice && (
-              <div className="bg-accent text-white px-4 py-1.5 text-xs font-mono tracking-wider flex items-center justify-between">
-                <span>{copiedNotice}</span>
-                <span className="text-[10px] opacity-80">✓</span>
-              </div>
-            )}
-
-            {/* Results List */}
-            <div
-              ref={listRef}
-              role="listbox"
-              className="flex-1 overflow-y-auto divide-y divide-border-hairline/40 overscroll-contain py-1"
-            >
-              {filteredItems.length === 0 ? (
-                <div className="py-12 px-6 text-center text-text-muted text-xs font-mono">
-                  No matching commands, sections, or projects found for &ldquo;{query}&rdquo;
-                </div>
-              ) : (
-                filteredItems.map((item, index) => {
-                  const isSelected = index === selectedIndex;
-                  return (
-                    <div
-                      key={item.id}
-                      role="option"
-                      aria-selected={isSelected}
-                      data-selected={isSelected}
-                      onMouseEnter={() => setSelectedIndex(index)}
-                      onClick={item.action}
-                      className={`group px-4 py-2.5 flex items-center justify-between cursor-pointer transition-colors ${
-                        isSelected
-                          ? "bg-accent/10 border-l-2 border-accent pl-[14px]"
-                          : "hover:bg-surface-subtle/60 border-l-2 border-transparent"
-                      }`}
-                    >
-                      <div className="flex flex-col min-w-0 pr-3">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`font-mono text-xs tracking-tight truncate ${
-                              isSelected ? "text-accent font-medium" : "text-text-primary"
-                            }`}
-                          >
-                            {item.title}
-                          </span>
-                          {item.badge && (
-                            <span className="font-mono text-[9px] uppercase tracking-wider px-1 py-0.5 rounded-2xs bg-surface-subtle border border-border-hairline text-text-muted group-hover:text-text-secondary">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        {item.subtitle && (
-                          <span className="text-[11px] text-text-muted truncate mt-0.5">
-                            {item.subtitle}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        {item.shortcut && (
-                          <kbd className="font-mono text-[10px] text-text-muted bg-surface border border-border-hairline px-1.5 py-0.5 rounded-2xs">
-                            {item.shortcut}
-                          </kbd>
-                        )}
-                        <span
-                          className={`font-mono text-xs select-none transition-transform ${
-                            isSelected ? "text-accent translate-x-0.5" : "text-border-subtle"
-                          }`}
-                        >
-                          →
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Footer Bar with Keyboard Cheatsheet */}
-            <div className="px-4 py-2 border-t border-border-hairline bg-surface-subtle/50 flex items-center justify-between font-mono text-[10px] text-text-muted">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1">
-                  <kbd className="px-1 py-0.5 bg-surface border border-border-subtle rounded-2xs">↑</kbd>
-                  <kbd className="px-1 py-0.5 bg-surface border border-border-subtle rounded-2xs">↓</kbd>
-                  <span>navigate</span>
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <kbd className="px-1 py-0.5 bg-surface border border-border-subtle rounded-2xs">↵</kbd>
-                  <span>select</span>
-                </span>
-              </div>
-              <span className="tracking-widest uppercase">
-                {filteredItems.length} {filteredItems.length === 1 ? "RESULT" : "RESULTS"}
-              </span>
-            </div>
-          </motion.div>
-        </div>
+        <CommandPaletteDialog
+          key="command-palette-dialog"
+          projects={projects}
+          onClose={onClose}
+        />
       )}
     </AnimatePresence>,
     document.body

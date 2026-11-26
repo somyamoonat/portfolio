@@ -35,7 +35,7 @@ export function Button({
 
   const variantClasses = {
     primary:
-      "bg-text-primary text-canvas font-semibold hover:bg-accent hover:text-white active:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shadow-[0_2px_10px_-4px_rgba(0,0,0,0.15)]",
+      "bg-text-primary text-canvas font-semibold hover:bg-accent hover:text-on-accent active:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent shadow-[0_2px_10px_-4px_rgba(0,0,0,0.15)]",
     secondary:
       "hairline-all bg-surface text-text-primary hover:border-accent hover:text-accent hover-glow active:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
     ghost:

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { Project } from "@/content/profile";
 
 const projectsFilePath = path.join(process.cwd(), "src/content/projects.json");
-const ADMIN_PIN = process.env.ADMIN_PIN || "somya";
+const ADMIN_PIN = process.env.ADMIN_PIN;
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITHUB_OWNER = process.env.GITHUB_OWNER || "somyamoonat";
@@ -144,12 +144,18 @@ async function writeProjects(
 }
 
 function verifyAuth(request: Request): boolean {
+  if (!ADMIN_PIN) return false;
   const pin = request.headers.get("x-admin-pin");
   return pin === ADMIN_PIN;
 }
 
-// GET all projects (always up to date)
-export async function GET() {
+// GET all projects (always up to date). When ?verify=1 is passed by admin UI, validate PIN.
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  if (searchParams.get("verify") === "1" && !verifyAuth(request)) {
+    return NextResponse.json({ success: false, error: "Unauthorized: Invalid PIN" }, { status: 401 });
+  }
+
   const projects = await readProjects();
   return NextResponse.json({
     success: true,
@@ -184,6 +190,7 @@ export async function POST(request: Request) {
 
     revalidatePath("/");
     revalidatePath(`/work/${newProject.slug}`);
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({
       success: true,
@@ -223,6 +230,7 @@ export async function PUT(request: Request) {
 
     revalidatePath("/");
     revalidatePath(`/work/${updatedProject.slug}`);
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({
       success: true,
@@ -263,6 +271,7 @@ export async function DELETE(request: Request) {
 
     revalidatePath("/");
     revalidatePath(`/work/${slug}`);
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({
       success: true,

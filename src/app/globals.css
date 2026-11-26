@@ -17,9 +17,10 @@
   --text-primary: #121316;
   --text-secondary: #4a4d55;
   --text-muted: #555964;
-  --accent: #c93b1b;
-  --accent-subtle: rgba(201, 59, 27, 0.08);
-  --accent-hover: #b03216;
+  --accent: #be3516;
+  --accent-subtle: rgba(190, 53, 22, 0.08);
+  --accent-hover: #a62d12;
+  --on-accent: #ffffff;
 
   /* Spacing Scale Tokens */
   --spacing-section-sm: 4rem;
@@ -53,6 +54,7 @@
   --accent: #e84a27;
   --accent-subtle: rgba(232, 74, 39, 0.12);
   --accent-hover: #f35835;
+  --on-accent: #0d0e11;
 }
 
 /* System preference fallback when no explicit attribute is set */
@@ -71,6 +73,7 @@
     --accent: #e84a27;
     --accent-subtle: rgba(232, 74, 39, 0.12);
     --accent-hover: #f35835;
+    --on-accent: #0d0e11;
   }
 }
 
@@ -89,6 +92,7 @@
   --color-accent: var(--accent);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
 
   --font-serif: var(--font-instrument-serif), Georgia, Cambria, "Times New Roman", serif;
   --font-sans: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -156,7 +160,7 @@ p, li {
 
 ::selection {
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 /* Hairline Grid & Rule Utilities */

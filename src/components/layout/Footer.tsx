@@ -101,8 +101,14 @@ export function Footer() {
             >
               © 2026 {personal.name}
             </button>
-            <div>
-              somyamoonat.tech
+            <div className="flex items-center gap-5">
+              <a
+                href="#top"
+                className="hover:text-accent transition-colors font-mono uppercase tracking-wider"
+              >
+                Top ↑
+              </a>
+              <span>{personal.domain}</span>
             </div>
           </div>
         </FadeIn>

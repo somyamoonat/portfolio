@@ -36,7 +36,7 @@ export function ImpactMetrics() {
               >
                 <div>
                   <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-text-muted mb-2">
-                    <span className="text-accent font-semibold">[0{idx + 1}]</span>
+                    <span className="text-accent font-semibold">[{String(idx + 1).padStart(2, "0")}]</span>
                     <span>METRIC</span>
                   </div>
 

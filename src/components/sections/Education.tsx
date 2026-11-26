@@ -87,7 +87,7 @@ export function Education() {
                                     ? undefined
                                     : { y: -1, scale: 1.02 }
                                 }
-                                className="font-mono text-[10px] text-text-secondary bg-surface-subtle border border-border-hairline px-2 py-0.5 rounded-2xs hover:border-accent hover:text-accent transition-colors cursor-default"
+                                className="font-mono text-[10px] text-text-secondary bg-surface-subtle border border-border-hairline px-2 py-0.5 rounded-xs hover:border-accent hover:text-accent transition-colors cursor-default"
                               >
                                 {course}
                               </motion.span>

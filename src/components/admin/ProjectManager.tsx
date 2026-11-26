@@ -10,7 +10,7 @@ const emptySubscribe = () => () => {};
 
 interface ProjectManagerProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   embedded?: boolean;
   initialProjects?: Project[];
 }
@@ -36,7 +36,7 @@ const emptyProject: Project = {
   description: "",
   highlights: [],
   technologies: [],
-  images: [{ src: "/projects/receipt-sorter-preview.webp", alt: "Project interface preview" }],
+  images: [{ src: "/projects/editorial-preview.webp", alt: "Project interface preview" }],
   githubUrl: "",
   liveUrl: "",
   featured: true,
@@ -76,8 +76,50 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
 
   // Image handling state & functions
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingPortrait, setUploadingPortrait] = useState(false);
+  const [portraitCacheBust, setPortraitCacheBust] = useState<number>(0);
   const [newImageUrl, setNewImageUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const portraitInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingPortrait(true);
+    setStatusMessage(null);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("slug", "portrait");
+    formData.append("pin", pin);
+
+    try {
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { "x-admin-pin": pin },
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPortraitCacheBust(Date.now());
+        setStatusMessage({
+          type: "success",
+          text: data.committed
+            ? "Portrait optimized (EXIF stripped) & committed to GitHub as /portrait.webp."
+            : "Portrait updated locally as /portrait.webp.",
+        });
+        router.refresh();
+      } else {
+        setStatusMessage({ type: "error", text: data.error || "Failed to upload portrait." });
+      }
+    } catch {
+      setStatusMessage({ type: "error", text: "Network error uploading portrait." });
+    } finally {
+      setUploadingPortrait(false);
+      if (portraitInputRef.current) portraitInputRef.current.value = "";
+    }
+  };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -108,11 +150,19 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
           alt: `${editingProject.title} application screenshot`,
         };
 
-        // Put the newly uploaded photo as the Primary Cover (index 0)
+        // Put the newly uploaded photo as the Primary Cover (index 0) and preserve form text inputs
         const updatedImages = [newImage, ...(editingProject.images || []).filter((img) => img.src !== data.url)];
-        const updatedProject = {
+        const updatedProject: Project = {
           ...editingProject,
           images: updatedImages,
+          highlights: highlightsInput
+            .split("\n")
+            .map((h) => h.trim())
+            .filter(Boolean),
+          technologies: techInput
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
           placeholder: false,
         };
 
@@ -215,6 +265,36 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
     });
   };
 
+  // Restore verified session PIN from localStorage when opened
+  useEffect(() => {
+    if (!isOpen || isUnlocked) return;
+    let ignore = false;
+    const savedPin = typeof window !== "undefined" ? localStorage.getItem("portfolio_admin_pin") : null;
+    if (!savedPin) return;
+
+    fetch("/api/admin/projects?verify=1", {
+      headers: { "x-admin-pin": savedPin },
+    })
+      .then(async (res) => {
+        if (ignore) return;
+        if (res.ok) {
+          const data = await res.json();
+          setPin(savedPin);
+          setIsUnlocked(true);
+          if (data.success && Array.isArray(data.projects)) {
+            setProjects(data.projects);
+          }
+        } else {
+          localStorage.removeItem("portfolio_admin_pin");
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      ignore = true;
+    };
+  }, [isOpen, isUnlocked]);
+
   // Fetch projects when opened and unlocked
   useEffect(() => {
     if (!isOpen || !isUnlocked) return;
@@ -256,18 +336,24 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
       setPinError("Please enter your PIN");
       return;
     }
-    // Test PIN against API
-    fetch("/api/admin/projects", {
+    // Verify PIN cleanly against protected verification endpoint
+    fetch("/api/admin/projects?verify=1", {
       headers: { "x-admin-pin": pin.trim() },
     })
       .then((res) => {
-        if (res.status === 401) {
-          setPinError("Invalid administrative PIN.");
-        } else {
+        if (res.status === 401 || res.status === 503) {
+          setPinError(
+            res.status === 503
+              ? "Server ADMIN_PIN is not configured."
+              : "Invalid administrative PIN."
+          );
+        } else if (res.ok) {
           localStorage.setItem("portfolio_admin_pin", pin.trim());
           setIsUnlocked(true);
           setPinError("");
           refreshProjects();
+        } else {
+          setPinError("Unable to verify PIN right now.");
         }
       })
       .catch(() => setPinError("Network error. Try again."));
@@ -298,11 +384,15 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
   const fetchGitHubRepos = async () => {
     setFetchingRepos(true);
     try {
-      const res = await fetch("/api/admin/github-sync");
+      const res = await fetch("/api/admin/github-sync", {
+        headers: { "x-admin-pin": pin },
+      });
       const data = await res.json();
       if (data.success) {
         setGithubRepos(data.repos);
         setShowRepoPicker(true);
+      } else {
+        setStatusMessage({ type: "error", text: data.error || "Failed to fetch GitHub repos." });
       }
     } catch (err) {
       console.error(err);
@@ -336,7 +426,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
         `Maintained public repository with clean commits and documentation`,
       ],
       technologies: tech.length > 0 ? tech : ["TypeScript", "JavaScript"],
-      images: [{ src: "/projects/receipt-sorter-preview.webp", alt: `${repo.name} interface preview` }],
+      images: [{ src: "/projects/editorial-preview.webp", alt: `${repo.name} interface preview` }],
       githubUrl: repo.url,
       liveUrl: repo.homepage || undefined,
       featured: true,
@@ -462,19 +552,21 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                 <button
                   type="button"
                   onClick={handleLock}
-                  className="text-text-muted hover:text-text-primary uppercase tracking-wider text-[11px] px-2 py-1 border border-border-hairline hover:border-border-strong rounded-xs transition-colors"
+                  className="text-text-muted hover:text-text-primary uppercase tracking-wider text-[11px] px-2 py-1 border border-border-hairline hover:border-border-strong rounded-xs transition-colors cursor-pointer"
                 >
                   [Lock]
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onClose}
-                className="text-text-muted hover:text-accent font-mono text-lg px-2 py-1 transition-colors"
-                aria-label="Close manager"
-              >
-                ✕
-              </button>
+              {!embedded && onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="text-text-muted hover:text-accent font-mono text-lg px-2 py-1 transition-colors cursor-pointer"
+                  aria-label="Close manager"
+                >
+                  ✕
+                </button>
+              )}
             </div>
           </div>
 
@@ -486,7 +578,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                 className={`p-3.5 border font-mono text-xs rounded-xs flex items-center justify-between ${
                   statusMessage.type === "success"
                     ? "bg-accent/10 border-accent text-accent"
-                    : "bg-red-500/10 border-red-500/30 text-red-400"
+                    : "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400"
                 }`}
               >
                 <span>{statusMessage.text}</span>
@@ -531,7 +623,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
 
                   <button
                     type="submit"
-                    className="w-full bg-text-primary text-canvas hover:bg-accent hover:text-white py-2.5 font-mono text-xs uppercase tracking-wider transition-colors rounded-xs font-semibold cursor-pointer"
+                    className="w-full bg-text-primary text-canvas hover:bg-accent hover:text-on-accent py-2.5 font-mono text-xs uppercase tracking-wider transition-colors rounded-xs font-semibold cursor-pointer"
                   >
                     Unlock &amp; Edit
                   </button>
@@ -797,7 +889,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                         type="button"
                         disabled={uploadingImage}
                         onClick={() => fileInputRef.current?.click()}
-                        className="bg-accent text-white px-3 py-1.5 font-mono text-xs uppercase tracking-wider rounded-xs hover:bg-accent/90 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="bg-accent text-on-accent px-3 py-1.5 font-mono text-xs uppercase tracking-wider rounded-xs hover:bg-accent-hover transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 font-medium"
                       >
                         {uploadingImage ? (
                           <>
@@ -831,7 +923,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                               className="w-full h-full object-cover"
                             />
                             {idx === 0 && (
-                              <span className="absolute bottom-0 inset-x-0 bg-accent/90 text-white font-mono text-[9px] uppercase tracking-wider text-center py-0.5">
+                              <span className="absolute bottom-0 inset-x-0 bg-accent/95 text-on-accent font-mono text-[9px] font-semibold uppercase tracking-wider text-center py-0.5">
                                 Primary Cover
                               </span>
                             )}
@@ -903,7 +995,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                   <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[10px] text-text-muted">
                     <span>Default wireframes:</span>
                     {[
-                      { label: "Receipt Sorter", path: "/projects/receipt-sorter-preview.webp" },
+                      { label: "Editorial Wireframe", path: "/projects/editorial-preview.webp" },
                       { label: "Sign-to-Voice", path: "/projects/sign-to-voice-preview.webp" },
                       { label: "Crochet Diaryy", path: "/projects/crochet-diaryy-preview.webp" },
                       { label: "Moon Sweepers", path: "/projects/moon-sweepers-preview.webp" },
@@ -950,7 +1042,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                   <button
                     type="submit"
                     disabled={saving}
-                    className="bg-accent text-white px-5 py-2.5 rounded-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                    className="bg-accent text-on-accent px-5 py-2.5 rounded-xs font-semibold uppercase tracking-wider hover:bg-accent-hover transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {saving ? "Saving..." : isNew ? "Add to Portfolio" : "Save Changes"}
                   </button>
@@ -964,8 +1056,47 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                 </div>
               </form>
             ) : (
-              /* View 3: Project List with Actions */
+              /* View 3: Project List & Portrait Manager */
               <div className="space-y-6">
+                {/* Personal Portrait Photo Manager (Private Admin Only) */}
+                <div className="p-4 border border-border-hairline bg-surface-subtle/50 rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-15 border border-border-strong bg-surface overflow-hidden shrink-0 rounded-xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={portraitCacheBust ? `/portrait.webp?t=${portraitCacheBust}` : "/portrait.webp"}
+                        alt="Current portfolio portrait"
+                        className="w-full h-full object-cover grayscale"
+                      />
+                    </div>
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-text-primary font-semibold">
+                        About Section Portrait
+                      </div>
+                      <p className="text-[11px] text-text-muted mt-0.5">
+                        Auto-rotates, converts to WebP, and strips EXIF/GPS metadata before committing.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    <input
+                      ref={portraitInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handlePortraitUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingPortrait}
+                      onClick={() => portraitInputRef.current?.click()}
+                      className="px-3 py-1.5 border border-border-hairline bg-surface hover:border-accent hover:text-accent font-mono text-xs uppercase tracking-wider rounded-xs transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {uploadingPortrait ? "Optimizing & Uploading..." : "Replace Portrait Photo"}
+                    </button>
+                  </div>
+                </div>
+
                 {/* Top action row */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border-hairline font-mono text-xs">
                   <span className="text-text-muted uppercase tracking-wider">
@@ -985,7 +1116,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                     <button
                       type="button"
                       onClick={startNew}
-                      className="bg-text-primary text-canvas px-3.5 py-1.5 text-xs uppercase tracking-wider hover:bg-accent hover:text-white transition-colors rounded-xs font-semibold cursor-pointer"
+                      className="bg-text-primary text-canvas px-3.5 py-1.5 text-xs uppercase tracking-wider hover:bg-accent hover:text-on-accent transition-colors rounded-xs font-semibold cursor-pointer"
                     >
                       + Add Project
                     </button>
@@ -1024,7 +1155,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                           <button
                             type="button"
                             onClick={() => importRepo(repo)}
-                            className="bg-text-primary text-canvas px-3 py-1 rounded-xs text-[11px] hover:bg-accent hover:text-white transition-colors shrink-0 font-medium"
+                            className="bg-text-primary text-canvas px-3 py-1 rounded-xs text-[11px] hover:bg-accent hover:text-on-accent transition-colors shrink-0 font-medium cursor-pointer"
                           >
                             Import →
                           </button>
@@ -1048,12 +1179,12 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                       >
                         <div className="space-y-1 max-w-md">
                           <div className="flex items-center gap-2 font-mono text-[11px] text-text-muted">
-                            <span className="text-accent font-semibold">0{idx + 1}.</span>
+                            <span className="text-accent font-semibold">{String(idx + 1).padStart(2, "0")}.</span>
                             <span className="text-text-secondary uppercase">{project.category}</span>
                             <span>•</span>
                             <span>{project.year}</span>
                             {project.featured && (
-                              <span className="px-1.5 py-0.2 text-[9px] bg-accent/15 text-accent border border-accent/30 rounded-xs uppercase">
+                              <span className="px-1.5 py-0.5 text-[9px] bg-accent/15 text-accent border border-accent/30 rounded-xs uppercase">
                                 Featured
                               </span>
                             )}
@@ -1067,14 +1198,14 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                           <button
                             type="button"
                             onClick={() => startEdit(project)}
-                            className="px-3 py-1.5 border border-border-hairline hover:border-accent hover:text-accent transition-colors rounded-xs"
+                            className="px-3 py-1.5 border border-border-hairline hover:border-accent hover:text-accent transition-colors rounded-xs cursor-pointer"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(project.slug, project.title)}
-                            className="px-3 py-1.5 border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors rounded-xs"
+                            className="px-3 py-1.5 border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors rounded-xs cursor-pointer"
                           >
                             Remove
                           </button>

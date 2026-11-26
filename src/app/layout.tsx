@@ -139,6 +139,9 @@ const jsonLd = {
         profileData.socials.github?.url,
         profileData.socials.linkedin?.url,
         profileData.socials.x?.url,
+        profileData.socials.leetcode?.url,
+        profileData.socials.codeforces?.url,
+        profileData.socials.codechef?.url,
       ].filter(Boolean),
       knowsAbout: profileData.skills.flatMap((s) => s.skills),
       alumniOf: profileData.education.map((edu) => ({

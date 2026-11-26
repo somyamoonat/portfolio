@@ -8,16 +8,16 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 10 }}
+      initial={shouldReduceMotion ? false : { opacity: 1, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={
         shouldReduceMotion
           ? { duration: 0 }
           : {
               type: "spring",
-              stiffness: 120,
-              damping: 20,
-              mass: 0.8,
+              stiffness: 180,
+              damping: 24,
+              mass: 0.7,
             }
       }
       className="flex-1 flex flex-col"

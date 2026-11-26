@@ -1,10 +1,17 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Container, Heading } from "@/components/primitives";
 import { ProjectManager } from "@/components/admin/ProjectManager";
+
+export const metadata: Metadata = {
+  title: "Admin Console",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function AdminPage() {
   return (
@@ -32,7 +39,7 @@ export default function AdminPage() {
           </div>
 
           {/* Embedded Full Console */}
-          <ProjectManager isOpen={true} onClose={() => {}} embedded={true} />
+          <ProjectManager isOpen={true} embedded={true} />
         </Container>
       </main>
 

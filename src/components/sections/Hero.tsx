@@ -9,18 +9,18 @@ export function Hero() {
   const shouldReduceMotion = useReducedMotion();
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.08,
-        delayChildren: shouldReduceMotion ? 0 : 0.04,
+        staggerChildren: shouldReduceMotion ? 0 : 0.05,
+        delayChildren: 0,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 18 },
+    hidden: { opacity: 1, y: shouldReduceMotion ? 0 : 8 },
     visible: {
       opacity: 1,
       y: 0,
@@ -28,9 +28,9 @@ export function Hero() {
         ? { duration: 0 }
         : {
             type: "spring" as const,
-            stiffness: 110,
-            damping: 20,
-            mass: 0.8,
+            stiffness: 160,
+            damping: 22,
+            mass: 0.7,
           },
     },
   };
@@ -97,7 +97,7 @@ export function Hero() {
                 }
                 className="flex items-center gap-2 p-2 rounded-xs border border-transparent hover:border-border-hairline transition-colors duration-150"
               >
-                <span className="text-accent font-semibold">0{idx + 1}.</span>
+                <span className="text-accent font-semibold">{String(idx + 1).padStart(2, "0")}.</span>
                 <span className="text-text-primary font-medium">{item}</span>
               </motion.div>
             ))}
@@ -114,7 +114,7 @@ export function Hero() {
               className="rounded-none"
             >
               <span>GET IN TOUCH</span>
-              <span className="text-accent group-hover:text-white transition-colors select-none" aria-hidden="true">
+              <span className="text-accent group-hover:text-on-accent transition-colors select-none" aria-hidden="true">
                 →
               </span>
             </Button>

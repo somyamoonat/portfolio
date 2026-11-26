@@ -33,7 +33,7 @@ const SNIPPETS: ArchitectureSnippet[] = [
       { label: "Latency", value: "~12ms on-device" },
     ],
     explanation:
-      "Continuous webcam stream processed locally via WebAssembly hand landmark detector. Inferred gesture token maps to sign language vocabulary and dispatches utterance directly through the browser Web Speech Synthesis API without round-trip latency.",
+      "Representative client-side inference pattern processing continuous webcam frames locally via WebAssembly hand landmarks, mapping gesture topology to vocabulary tokens, and dispatching speech via Web Speech Synthesis with zero server round-trip.",
     code: `// Real-time ASL hand gesture inference loop on client hardware
 export async function processVideoFrame(
   video: HTMLVideoElement,
@@ -65,45 +65,8 @@ export async function processVideoFrame(
 }`,
   },
   {
-    id: "receipt-sorter",
-    tabLabel: "02 / Vision Document Ledger",
-    project: "ReceiptSorter",
-    system: "Offline-First OCR & SQLite Storage",
-    language: "python",
-    telemetry: [
-      { label: "Model", value: "Local Vision OCR" },
-      { label: "Storage", value: "Persistent SQLite" },
-      { label: "Privacy", value: "100% Offline" },
-      { label: "Accuracy", value: ">98% line-item match" },
-    ],
-    explanation:
-      "Invoices and physical receipts are parsed offline using bounding-box spatial coordinates. The document normalizer parses vendor, date, line items, and tax totals before committing them to an ACID-compliant local SQLite ledger.",
-    code: `# Local vision extraction and schema normalization
-def normalize_and_commit_receipt(image_bytes: bytes, db: sqlite3.Connection) -> InvoiceRecord:
-    # 1. Extract raw bounding boxes and text via local vision engine
-    raw_tokens = local_ocr_engine.extract_spatial_tokens(image_bytes)
-    
-    # 2. Geometric heuristic clustering (matching prices to item rows)
-    line_items, total, tax = parse_receipt_geometry(raw_tokens)
-    
-    # 3. Commit atomically to encrypted local SQLite ledger
-    with db:
-        cursor = db.cursor()
-        cursor.execute(
-            """
-            INSERT INTO receipts (vendor, total_amount, tax, timestamp, raw_hash)
-            VALUES (?, ?, ?, datetime('now'), sha256(?))
-            RETURNING id;
-            """,
-            (line_items.vendor, total, tax, image_bytes)
-        )
-        receipt_id = cursor.fetchone()[0]
-        
-    return InvoiceRecord(id=receipt_id, total=total, items_count=len(line_items))`,
-  },
-  {
     id: "crochet-diaryy",
-    tabLabel: "03 / App Router Webhook",
+    tabLabel: "02 / App Router Webhook",
     project: "The Crochet Diaryy",
     system: "E-Commerce Payment Reconciliation",
     language: "typescript",
@@ -114,7 +77,7 @@ def normalize_and_commit_receipt(image_bytes: bytes, db: sqlite3.Connection) -> 
       { label: "Gateway", value: "Razorpay Webhooks" },
     ],
     explanation:
-      "Idempotent Razorpay webhook route handler verifying cryptographic HMAC-SHA256 signatures before updating PostgreSQL order state and triggering transactional customer receipts via Resend.",
+      "Idempotent webhook handler verifying Razorpay cryptographic HMAC-SHA256 signatures before transitioning PostgreSQL order states via Prisma and dispatching confirmation emails through Resend.",
     code: `// app/api/webhooks/razorpay/route.ts
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -150,6 +113,41 @@ export async function POST(req: Request) {
   return Response.json({ received: true });
 }`,
   },
+  {
+    id: "moon-sweepers",
+    tabLabel: "03 / Godot 4 State Loop",
+    project: "Moon Sweepers",
+    system: "Incremental Automation & Deterministic Ticks",
+    language: "gdscript",
+    telemetry: [
+      { label: "Engine", value: "Godot 4" },
+      { label: "Language", value: "GDScript" },
+      { label: "Input", value: "Single-Thumb Touch" },
+      { label: "Persistence", value: "Serialized Save State" },
+    ],
+    explanation:
+      "Decoupled resource tick & regolith compression loop isolating physics sweeps from economy upgrades and crash-safe local state serialization for mobile sessions.",
+    code: `# scripts/economy_tick_manager.gd
+extends Node
+
+var regolith_stock: float = 0.0
+var compression_rate: float = 1.25
+var _tick_accumulator: float = 0.0
+const TICK_INTERVAL: float = 0.1
+
+func _physics_process(delta: float) -> void:
+\t_tick_accumulator += delta
+\twhile _tick_accumulator >= TICK_INTERVAL:
+\t\t_tick_accumulator -= TICK_INTERVAL
+\t\t_advance_automation_step(TICK_INTERVAL)
+
+func _advance_automation_step(step_dt: float) -> void:
+\tvar harvested := regolith_stock * compression_rate * step_dt
+\tif harvested > 0.0:
+\t\tregolith_stock = max(0.0, regolith_stock - harvested)
+\t\tcredits += harvested * upgrade_multiplier
+\t\temit_signal("credits_updated", credits)`,
+  },
 ];
 
 export function ArchitectureConsole() {
@@ -170,7 +168,10 @@ export function ArchitectureConsole() {
   };
 
   return (
-    <section className="py-12 sm:py-16 border-t border-border-hairline bg-surface/30">
+    <section
+      id="architecture"
+      className="py-12 sm:py-16 border-t border-border-hairline bg-surface/30"
+    >
       <Container>
         {/* Header */}
         <FadeIn>
@@ -179,14 +180,14 @@ export function ArchitectureConsole() {
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-text-muted mb-2">
                 <span className="text-accent font-medium">[ARCH-01]</span>
                 <span className="text-border-subtle">/</span>
-                <span>System Architecture & Code Logic</span>
+                <span>System Architecture & Code Patterns</span>
               </div>
               <Heading as="h3" size="lg">
                 Under the Hood: Engineering Decisions
               </Heading>
             </div>
             <p className="text-xs font-mono text-text-muted max-w-sm">
-              Real production logic extracts demonstrating client-side execution, offline-first reliability, and clean API boundaries.
+              Core architectural patterns demonstrating client-side inference, idempotent API webhooks, and deterministic state loops.
             </p>
           </div>
         </FadeIn>
@@ -204,7 +205,7 @@ export function ArchitectureConsole() {
                       key={snippet.id}
                       type="button"
                       onClick={() => setActiveTab(snippet.id)}
-                      className={`relative px-3 py-1.5 rounded-2xs text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
+                      className={`relative px-3 py-1.5 rounded-xs text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
                         isActive
                           ? "text-text-primary font-medium"
                           : "text-text-muted hover:text-text-primary"
@@ -213,7 +214,7 @@ export function ArchitectureConsole() {
                       {isActive && !shouldReduceMotion && (
                         <motion.span
                           layoutId="activeSnippetIndicator"
-                          className="absolute inset-0 bg-surface border border-border-strong rounded-2xs shadow-xs"
+                          className="absolute inset-0 bg-surface border border-border-strong rounded-xs shadow-xs"
                           transition={{ type: "spring", stiffness: 400, damping: 28 }}
                         />
                       )}
@@ -231,7 +232,7 @@ export function ArchitectureConsole() {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="px-2.5 py-1 text-[10px] uppercase tracking-wider font-mono rounded-2xs border border-border-subtle bg-surface hover:border-accent hover:text-accent transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 text-[10px] uppercase tracking-wider font-mono rounded-xs border border-border-subtle bg-surface hover:border-accent hover:text-accent transition-colors inline-flex items-center gap-1 cursor-pointer"
                   title="Copy snippet to clipboard"
                 >
                   <span>{copied ? "Copied!" : "Copy Snippet"}</span>
@@ -259,7 +260,7 @@ export function ArchitectureConsole() {
             </div>
 
             {/* Code Body */}
-            <div className="relative p-4 sm:p-5 overflow-x-auto bg-canvas font-mono text-xs text-text-primary selection:bg-accent selection:text-white max-h-[360px] overflow-y-auto">
+            <div className="relative p-4 sm:p-5 overflow-x-auto bg-canvas font-mono text-xs text-text-primary selection:bg-accent selection:text-on-accent max-h-[360px] overflow-y-auto">
               <pre className="leading-relaxed">
                 <code>{currentSnippet.code}</code>
               </pre>

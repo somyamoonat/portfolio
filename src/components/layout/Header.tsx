@@ -118,7 +118,9 @@ export function Header() {
     { href: "/#work", label: "Work" },
     { href: "/#about", label: "About" },
     { href: "/#experience", label: "Background" },
-    { href: "/#endorsements", label: "Endorsements" },
+    ...(profileData.testimonials.length > 0
+      ? [{ href: "/#endorsements", label: "Endorsements" }]
+      : []),
     { href: "/#writing", label: "Writing" },
     { href: "/#contact", label: "Contact" },
   ];
@@ -141,7 +143,7 @@ export function Header() {
         {/* Left: Name / Wordmark with subtle spring hover */}
         <Link
           href="/"
-          className="group font-mono text-xs uppercase tracking-wider text-text-primary hover:text-accent transition-colors font-medium min-h-[44px] inline-flex items-center py-1 px-1.5 -mx-1.5 rounded-xs focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+          className="group font-mono text-xs uppercase tracking-wider text-text-primary hover:text-accent transition-colors font-medium min-h-[44px] inline-flex items-center py-1 px-1.5 -mx-1.5 rounded-xs focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 shrink-0"
         >
           <span className="relative">
             {profileData.personal.name}
@@ -153,7 +155,7 @@ export function Header() {
         </Link>
 
         {/* Right: Section Links with Spring Hover Pill + Resume Button + Theme Toggle */}
-        <div className="hidden sm:flex items-center gap-5">
+        <div className="hidden lg:flex items-center gap-5">
           <nav
             aria-label="Primary Navigation"
             className="relative flex items-center gap-0.5 font-mono text-xs uppercase tracking-wider text-text-secondary"
@@ -194,7 +196,7 @@ export function Header() {
               <span className="text-[10px] text-text-muted group-hover:text-text-secondary transition-colors">
                 Search
               </span>
-              <kbd className="px-1 py-0.2 rounded-2xs bg-surface border border-border-subtle text-[10px] font-mono leading-none text-text-secondary group-hover:text-accent group-hover:border-accent/40 transition-colors">
+              <kbd className="px-1 py-0.5 rounded-xs bg-surface border border-border-subtle text-[10px] font-mono leading-none text-text-secondary group-hover:text-accent group-hover:border-accent/40 transition-colors">
                 ⌘K
               </kbd>
             </button>
@@ -213,8 +215,8 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile menu trigger */}
-        <div className="flex sm:hidden items-center gap-2">
+        {/* Mobile / Tablet menu trigger */}
+        <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
@@ -222,7 +224,7 @@ export function Header() {
             aria-label="Open command search"
           >
             <span className="text-[10px]">Search</span>
-            <kbd className="px-1 py-0.5 rounded-2xs bg-surface border border-border-subtle text-[9px] font-mono text-text-secondary">
+            <kbd className="px-1 py-0.5 rounded-xs bg-surface border border-border-subtle text-[9px] font-mono text-text-secondary">
               ⌘K
             </kbd>
           </button>
@@ -242,7 +244,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Accessible Animated Mobile navigation drawer */}
+      {/* Accessible Animated Mobile & Tablet navigation drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -259,7 +261,7 @@ export function Header() {
                 ? { duration: 0 }
                 : { type: "spring", stiffness: 320, damping: 28 }
             }
-            className="overflow-hidden sm:hidden border-b border-border-hairline glass-panel px-4 py-6 flex flex-col gap-4 font-mono text-xs uppercase tracking-wider"
+            className="overflow-hidden lg:hidden border-b border-border-hairline glass-panel px-4 py-6 flex flex-col gap-4 font-mono text-xs uppercase tracking-wider"
           >
             <div className="flex items-center gap-2 text-[11px] text-text-muted pb-3 border-b border-border-hairline">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />

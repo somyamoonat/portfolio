@@ -39,22 +39,34 @@ export function GitHubProjectsArchive() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [repos, setRepos] = useState<GitHubRepoItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("All");
 
   useEffect(() => {
+    if (!isExpanded || hasLoaded) return;
     let ignore = false;
 
     async function fetchRepos() {
       setLoading(true);
+      setErrorMsg(null);
       try {
         const res = await fetch("/api/github/repos");
         const data = await res.json();
-        if (!ignore && data.success && Array.isArray(data.repos)) {
-          setRepos(data.repos);
+        if (!ignore) {
+          if (data.success && Array.isArray(data.repos)) {
+            setRepos(data.repos);
+            setHasLoaded(true);
+          } else {
+            setErrorMsg(data.error || "Unable to load GitHub repositories right now.");
+          }
         }
       } catch (err) {
         console.warn("Could not fetch GitHub repositories:", err);
+        if (!ignore) {
+          setErrorMsg("Network error connecting to GitHub.");
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -64,7 +76,7 @@ export function GitHubProjectsArchive() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [isExpanded, hasLoaded]);
 
   const languages = ["All", ...Array.from(new Set(repos.map((r) => r.language).filter(Boolean)))];
 
@@ -162,6 +174,10 @@ export function GitHubProjectsArchive() {
                 <span className="w-3 h-3 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Fetching live repositories from GitHub API...</span>
               </div>
+            ) : errorMsg ? (
+              <div className="py-10 text-center font-mono text-xs text-accent border border-accent/30 bg-accent/5 rounded-xs">
+                {errorMsg}
+              </div>
             ) : filteredRepos.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredRepos.map((repo) => {
@@ -214,7 +230,7 @@ export function GitHubProjectsArchive() {
                               href={repo.homepage}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-2.5 py-1 bg-accent/10 border border-accent/40 text-accent hover:bg-accent hover:text-white rounded-xs transition-colors uppercase tracking-wider text-[10px]"
+                              className="px-2.5 py-1 bg-accent/10 border border-accent/40 text-accent hover:bg-accent hover:text-on-accent rounded-xs transition-colors uppercase tracking-wider text-[10px]"
                             >
                               Live App ↗
                             </a>

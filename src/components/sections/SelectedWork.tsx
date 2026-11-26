@@ -225,7 +225,7 @@ export function SelectedWork() {
                             href={project.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider bg-accent text-white hover:bg-accent-hover rounded-xs transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-accent font-medium cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider bg-accent text-on-accent hover:bg-accent-hover rounded-xs transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-accent font-medium cursor-pointer"
                             title={`Open live app for ${project.title}`}
                           >
                             <span>Live App</span>

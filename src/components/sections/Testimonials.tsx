@@ -50,7 +50,7 @@ export function Testimonials() {
                 <div>
                   {/* Monospace Header Row */}
                   <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-text-muted pb-4 border-b border-border-hairline">
-                    <span className="text-accent font-semibold">[0{idx + 1} / REF]</span>
+                    <span className="text-accent font-semibold">[{String(idx + 1).padStart(2, "0")} / REF]</span>
                     <span className="text-text-muted">{item.relationship}</span>
                   </div>
 

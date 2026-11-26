@@ -108,7 +108,9 @@ export function Contact() {
             </div>
 
             <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-wider text-text-muted mb-3">
-              <span className="text-text-secondary font-medium">08</span>
+              <span className="text-text-secondary font-medium">
+                {profileData.testimonials.length > 0 ? "08" : "07"}
+              </span>
               <span className="text-border-subtle">/</span>
               <span className="tracking-widest">Contact</span>
             </div>
@@ -446,7 +448,7 @@ export function Contact() {
                         exit={{ opacity: 0, height: 0, y: -6 }}
                         transition={{ type: "spring", stiffness: 350, damping: 26 }}
                         className={`overflow-hidden p-3 text-xs font-mono leading-relaxed border rounded-xs ${status.type === "success"
-                            ? "border-green-600/30 bg-green-500/10 text-green-400"
+                            ? "border-green-700/30 dark:border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400"
                             : "border-accent/30 bg-accent/10 text-accent"
                           }`}
                       >
@@ -478,7 +480,7 @@ export function Contact() {
                             transition: { type: "spring", stiffness: 450, damping: 25 },
                           }
                       }
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold bg-text-primary text-canvas px-6 py-3 hover:bg-accent hover:text-white active:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 rounded-none shadow-[0_2px_10px_-4px_rgba(0,0,0,0.15)]"
+                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold bg-text-primary text-canvas px-6 py-3 hover:bg-accent hover:text-on-accent active:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 rounded-none shadow-[0_2px_10px_-4px_rgba(0,0,0,0.15)]"
                     >
                       {loading ? (
                         <>
@@ -488,7 +490,7 @@ export function Contact() {
                       ) : (
                         <>
                           <span>Send message</span>
-                          <span className="text-accent group-hover:text-white select-none">→</span>
+                          <span className="text-accent group-hover:text-on-accent select-none transition-colors">→</span>
                         </>
                       )}
                     </motion.button>

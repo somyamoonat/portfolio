@@ -122,7 +122,7 @@ export function Skills() {
                 <h3 className="font-mono text-xs uppercase tracking-wider pb-3 border-b border-border-hairline flex items-center justify-between">
                   <span className="text-text-primary font-semibold">{group.category}</span>
                   <span className="text-accent font-mono text-[11px]">
-                    0{idx + 1}.
+                    {String(idx + 1).padStart(2, "0")}.
                   </span>
                 </h3>
 

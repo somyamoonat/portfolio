@@ -7,8 +7,9 @@ import { FadeIn } from "@/components/motion/FadeIn";
 import { motion, useReducedMotion } from "motion/react";
 
 export function Writing() {
-  const { articles } = profileData;
+  const { articles, testimonials } = profileData;
   const shouldReduceMotion = useReducedMotion();
+  const sectionNumber = testimonials.length > 0 ? "07" : "06";
 
   if (!articles || articles.length === 0) return null;
 
@@ -19,7 +20,7 @@ export function Writing() {
         <FadeIn>
           <div className="mb-12 md:mb-16">
             <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-wider text-text-muted mb-3">
-              <span className="text-text-secondary font-medium">07</span>
+              <span className="text-text-secondary font-medium">{sectionNumber}</span>
               <span className="text-border-subtle">/</span>
               <span className="tracking-widest">Perspectives</span>
             </div>
@@ -57,7 +58,7 @@ export function Writing() {
                     {/* Index & Timestamp Column */}
                     <div className="md:col-span-3 flex md:flex-col items-center md:items-start justify-between md:justify-start gap-1 font-mono text-xs text-text-muted">
                       <div className="flex items-center gap-2">
-                        <span className="text-accent font-semibold">0{idx + 1}.</span>
+                        <span className="text-accent font-semibold">{String(idx + 1).padStart(2, "0")}.</span>
                         <span className="text-text-primary font-medium">{article.publishedAt}</span>
                       </div>
                       <span className="text-text-muted text-[11px]">{article.readTime}</span>

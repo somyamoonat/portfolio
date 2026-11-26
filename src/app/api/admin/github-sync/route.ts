@@ -1,6 +1,18 @@
 import { NextResponse } from "next/server";
 
-export async function GET() {
+const ADMIN_PIN = process.env.ADMIN_PIN;
+
+function verifyAuth(request: Request): boolean {
+  if (!ADMIN_PIN) return false;
+  const pin = request.headers.get("x-admin-pin");
+  return pin === ADMIN_PIN;
+}
+
+export async function GET(request: Request) {
+  if (!verifyAuth(request)) {
+    return NextResponse.json({ success: false, error: "Unauthorized: Invalid PIN" }, { status: 401 });
+  }
+
   try {
     const res = await fetch("https://api.github.com/users/somyamoonat/repos?sort=updated&per_page=50", {
       headers: {

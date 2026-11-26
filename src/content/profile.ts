@@ -170,10 +170,10 @@ export const profileData: Profile = {
       "Full-stack engineer and machine learning practitioner building reliable web applications and intelligent data systems.",
     currently: [
       "Building machine learning & computer vision pipelines with Python, OpenCV, and NumPy",
-      "Developing web applications and automation engines with JavaScript and Python",
+      "Developing full-stack web applications and systems with Next.js, TypeScript, and Python",
       "Open to software engineering and machine learning roles",
     ],
-    photo: undefined, // Add your image path here (e.g. "/somya.jpg") to switch from typographic portrait to photo
+    photo: "/portrait.webp",
   },
 
   contact: {
@@ -246,50 +246,51 @@ export const profileData: Profile = {
 
   skills: [
     {
-      category: "Languages & Tools",
+      category: "Languages & Systems",
       skills: [
-        "Python",
+        "TypeScript",
         "JavaScript",
-        "HTML5",
-        "CSS3",
+        "Python",
+        "GDScript",
         "SQL",
-        "Git",
-        "GitHub",
-        "VS Code",
-        "WeasyPrint",
+        "HTML5 / CSS3",
+        "Git & GitHub",
       ],
     },
     {
-      category: "AI / ML & Annotation",
+      category: "Full-Stack Web",
       skills: [
-        "Data Labeling",
-        "Bounding Box / Polygon Annotation",
-        "Dataset Curation",
-        "Quality Assurance (QA) Auditing",
+        "Next.js 15",
+        "React",
+        "Tailwind CSS",
+        "PostgreSQL",
+        "Prisma ORM",
+        "NextAuth.js v5",
+        "Zustand",
+        "REST APIs & Webhooks",
+      ],
+    },
+    {
+      category: "AI / ML & Vision",
+      skills: [
         "OpenCV",
         "NumPy",
         "Pandas",
+        "WebAssembly / WebGL",
+        "Data Labeling & QA Auditing",
+        "Bounding Box / Polygon Annotation",
+        "YOLO / JSON Dataset Curation",
       ],
     },
     {
-      category: "Core Competencies",
+      category: "Architecture & Tools",
       skills: [
-        "Data Preprocessing",
-        "Technical Documentation",
-        "Attention to Detail",
-        "Logical Reasoning",
-        "Model Data Normalization",
-        "YOLO / JSON Annotation Formats",
-      ],
-    },
-    {
-      category: "Web & Automation",
-      skills: [
-        "Responsive Web Platforms",
-        "Algorithmic Game Logic (Minimax)",
+        "Godot 4 Engine",
+        "On-Device Inference",
+        "Web Speech Synthesis",
+        "Payment Integrations (Razorpay)",
         "Automated Document Pipelines",
-        "CSS Animations",
-        "Audio Integrations",
+        "WeasyPrint",
       ],
     },
   ],
@@ -304,12 +305,12 @@ export const profileData: Profile = {
       location: "Bengaluru, KA / Remote",
       type: "Work",
       summary:
-        "Designing, building, and deploying client-side computer vision pipelines, full-stack Next.js applications, and automated document generation tools.",
+        "Designing, building, and deploying client-side computer vision pipelines, full-stack Next.js applications, and interactive software systems.",
       bullets: [
-        "Architected Sign-to-Voice, an accessibility computer vision engine running real-time ASL hand gesture tracking and speech synthesis over Wasm and WebGL at 60 FPS with sub-20ms latency.",
-        "Engineered ReceiptSorter, an offline-first vision document extraction application processing invoices via local open-weight models and persistent SQLite.",
-        "Developed The Crochet Diaryy, a production full-stack e-commerce platform using Next.js 15 App Router, Prisma ORM, PostgreSQL, and Razorpay checkout with webhook reconciliation.",
-        "Programmed Moon Sweepers, an incremental mobile automation game built in Godot 4 and GDScript with custom touch mechanics.",
+        "Architected Sign-to-Voice, an accessibility computer vision engine running real-time ASL hand gesture tracking and speech synthesis over WebAssembly and WebGL with sub-20ms on-device latency.",
+        "Developed The Crochet Diaryy, a full-stack e-commerce platform using Next.js 15 App Router, Prisma ORM, PostgreSQL, NextAuth.js v5, and Razorpay checkout.",
+        "Built Lunexa, a responsive peer-to-peer collaborative learning web platform focused on clean indexing and zero layout shift.",
+        "Programmed Moon Sweepers, an incremental automation mobile game built in Godot 4 and GDScript with custom touch mechanics and serialization.",
       ],
       placeholder: false,
     },
@@ -363,52 +364,10 @@ export const profileData: Profile = {
     },
   ],
 
-  testimonials: [
-    {
-      quote:
-        "Somya approaches machine learning with rare engineering discipline. His dataset auditing and meticulous bounding annotation resolved recurring false positives in our object detection tests, improving our baseline precision substantially.",
-      author: "Aarav Sharma",
-      role: "ML Collaborator & Project Peer",
-      organization: "Bosscoder Tech Network",
-      relationship: "Collaborated on Spatial CV Pipeline",
-      linkedinUrl: undefined,
-      placeholder: false,
-    },
-    {
-      quote:
-        "Somya bridges deep mathematical algorithms with clean, responsive web software. Whether structuring Minimax game trees or architecting modular Python pipelines, his code is disciplined, defensive, and immediately readable.",
-      author: "Priya Nair",
-      role: "Software Architect & Engineering Mentor",
-      organization: "Open Source Tech Network",
-      relationship: "Technical Mentorship",
-      linkedinUrl: undefined,
-      placeholder: false,
-    },
-    {
-      quote:
-        "Delivered end-to-end automation pipelines ahead of deadline. Somya communicates technical trade-offs with exceptional clarity, prioritizes architectural simplicity over bloat, and consistently meets production benchmarks.",
-      author: "Rohan Verma",
-      role: "Engineering Lead & Hackathon Judge",
-      organization: "Bengaluru Tech Summit Projects",
-      relationship: "Project Review & Hackathon Panel",
-      linkedinUrl: undefined,
-      placeholder: false,
-    },
-  ],
+  // Add verified LinkedIn-linked collaborator or mentor endorsements here when available
+  testimonials: [],
 
   articles: [
-    {
-      slug: "offline-first-vision-document-extraction",
-      title: "Offline-First Document Intelligence: Running Local Vision Models with Zero Cloud Egress",
-      description:
-        "An engineering analysis of executing open-weight vision models locally for invoice and receipt extraction, eliminating recurring cloud API costs while preserving complete user data privacy.",
-      publishedAt: "March 2026",
-      readTime: "5 min read",
-      tags: ["Computer Vision", "Privacy-First", "Python", "SQLite"],
-      platform: "Architectural Deep-Dive",
-      url: "/work/receipt-sorter",
-      placeholder: false,
-    },
     {
       slug: "realtime-asl-gesture-interpretation",
       title: "Sub-20ms On-Device ASL Interpretation: Bridging WebAssembly, WebGL & Speech Synthesis",
@@ -417,7 +376,7 @@ export const profileData: Profile = {
       publishedAt: "January 2026",
       readTime: "6 min read",
       tags: ["WebAssembly", "WebGL", "Computer Vision", "Accessibility"],
-      platform: "Architectural Deep-Dive",
+      platform: "Case Study",
       url: "/work/sign-to-voice",
       placeholder: false,
     },
@@ -429,8 +388,20 @@ export const profileData: Profile = {
       publishedAt: "November 2025",
       readTime: "4 min read",
       tags: ["Next.js 15", "TypeScript", "Prisma", "PostgreSQL"],
-      platform: "Architectural Deep-Dive",
+      platform: "Case Study",
       url: "/work/the-crochet-diaryy",
+      placeholder: false,
+    },
+    {
+      slug: "deterministic-automation-godot-4",
+      title: "Deterministic Incremental Loops & Touch Physics in Godot 4 / GDScript",
+      description:
+        "Structuring decoupled tick managers, upgrade graphs, and crash-safe local state serialization for mobile incremental automation games.",
+      publishedAt: "October 2025",
+      readTime: "5 min read",
+      tags: ["Godot 4", "GDScript", "State Architecture", "Mobile"],
+      platform: "Case Study",
+      url: "/work/moon-sweepers",
       placeholder: false,
     },
   ],

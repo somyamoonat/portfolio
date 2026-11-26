@@ -35,6 +35,7 @@ export async function generateMetadata({
 
   const pageTitle = `${project.title} — ${profileData.personal.name}`;
   const pageDescription = `${project.tagline} ${project.problem}`;
+  const ogImageUrl = project.images[0]?.src || "/og-image.png";
 
   return {
     title: {
@@ -52,7 +53,7 @@ export async function generateMetadata({
       type: "article",
       images: [
         {
-          url: "/og-image.png",
+          url: ogImageUrl,
           width: 1200,
           height: 630,
           alt: pageTitle,
@@ -64,7 +65,7 @@ export async function generateMetadata({
       title: pageTitle,
       description: pageDescription,
       creator: "@somyamoonat",
-      images: ["/og-image.png"],
+      images: [ogImageUrl],
     },
   };
 }
@@ -123,7 +124,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           url: `https://${profileData.personal.domain}`,
         },
         image: project.images[0]?.src
-          ? `https://${profileData.personal.domain}${project.images[0].src}`
+          ? project.images[0].src.startsWith("http")
+            ? project.images[0].src
+            : `https://${profileData.personal.domain}${project.images[0].src}`
           : `https://${profileData.personal.domain}/og-image.png`,
         programmingLanguage: project.technologies,
         codeRepository: project.githubUrl,
@@ -186,7 +189,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 font-mono text-xs uppercase tracking-wider bg-accent text-white hover:bg-accent/90 rounded-xs transition-colors font-medium shadow-xs focus-visible:outline-2 focus-visible:outline-accent"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 font-mono text-xs uppercase tracking-wider bg-accent text-on-accent hover:bg-accent-hover rounded-xs transition-colors font-medium shadow-xs focus-visible:outline-2 focus-visible:outline-accent"
                       >
                         <span>Launch Live App</span>
                         <span>↗</span>
@@ -233,10 +236,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     Stack
                   </span>
                   <div className="flex flex-wrap gap-1">
-                    {project.technologies.map((t) => (
+                    {project.technologies.map((t, idx) => (
                       <span key={t} className="text-text-secondary">
                         {t}
-                        <span className="text-text-muted mr-1">,</span>
+                        {idx < project.technologies.length - 1 && (
+                          <span className="text-text-muted mr-1">,</span>
+                        )}
                       </span>
                     ))}
                   </div>
