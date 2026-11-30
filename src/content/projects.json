@@ -1,5 +1,27 @@
 [
   {
+    "slug": "parking-3d",
+    "title": "Parking 3D",
+    "tagline": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
+    "year": "2026",
+    "category": "Full-Stack",
+    "role": "Lead Developer",
+    "problem": "Engineered Parking-3D to solve key technical challenges in full-stack.",
+    "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
+    "description": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
+    "highlights": [
+      "Developed using JavaScript with defensive software practices and robust test suites",
+      "Maintained public repository with clean commits and documentation"
+    ],
+    "technologies": [
+      "JavaScript"
+    ],
+    "images": [],
+    "githubUrl": "https://github.com/somyamoonat/Parking-3D",
+    "featured": true,
+    "placeholder": false
+  },
+  {
     "slug": "sign-to-voice",
     "title": "Sign Language Interpreter — Real-Time ASL to Voice Engine",
     "tagline": "Real-time computer vision system translating ASL hand gestures into spoken voice on-device.",
