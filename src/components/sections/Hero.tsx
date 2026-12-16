@@ -54,6 +54,19 @@ export function Hero() {
       bordered
       className="relative pt-10 sm:pt-14 md:pt-16 pb-14 sm:pb-20 overflow-hidden"
     >
+      {/* Architectural compass / hairline geometric accent */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 800 600"
+        fill="none"
+        className="pointer-events-none absolute right-0 top-0 h-full w-auto opacity-[0.18] dark:opacity-[0.14] text-border-strong select-none"
+      >
+        <circle cx="620" cy="180" r="240" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
+        <circle cx="620" cy="180" r="160" stroke="currentColor" strokeWidth="1" />
+        <line x1="620" y1="-60" x2="620" y2="420" stroke="currentColor" strokeWidth="1" />
+        <line x1="380" y1="180" x2="860" y2="180" stroke="currentColor" strokeWidth="1" />
+      </svg>
+
       <Container className="relative z-10">
         <motion.div
           initial="hidden"

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { profileData } from "@/content/profile";
-import { TronTilesBackground } from "@/components/ui/TronTilesBackground";
+import { EditorialGridBackground } from "@/components/ui/EditorialGridBackground";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -209,7 +209,7 @@ export default function RootLayout({
         />
       </head>
       <body className="relative min-h-full flex flex-col bg-canvas text-text-primary antialiased font-sans">
-        <TronTilesBackground />
+        <EditorialGridBackground />
         <div className="film-grain" aria-hidden="true" />
         <div className="relative z-10 min-h-full flex-1 flex flex-col">
           {children}
