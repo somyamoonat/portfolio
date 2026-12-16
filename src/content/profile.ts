@@ -35,7 +35,7 @@ export interface Experience {
   organization: string;
   period: string;
   location?: string;
-  type: "Work" | "Research" | "Leadership" | "Open Source";
+  type: "Work" | "Research" | "Leadership" | "Open Source" | "Projects & Open Source";
   summary: string;
   bullets: string[];
   placeholder?: boolean;
@@ -158,20 +158,20 @@ export const profileData: Profile = {
     location: "Bengaluru, Karnataka (IST, UTC+5:30)",
     status: {
       availableForWork: true,
-      statusText: "Open to full-time roles & select projects",
+      statusText: "1st-Year B.Tech CS (AI & ML) • Open to internships & collabs",
     },
     bioShort:
-      "Software developer building full-stack applications and ML pipelines with clean architectures and disciplined engineering.",
+      "1st-year CS (AI & ML) undergraduate building full-stack web applications and applied machine learning systems.",
     bioLong: [
-      "I am an engineer focused on the intersection of modern web systems, computer vision, and applied machine learning. Most of my work involves Python and JavaScript, data labeling and preprocessing pipelines, OpenCV and NumPy workflows, and practical full-stack applications.",
-      "I value architectural clarity: reliable data pipelines, automated toolchains, defensive programming, and avoiding unnecessary abstractions that make software difficult to reason about.",
+      "I am a 1st-year B.Tech Computer Science (AI & ML) undergraduate at Bosscoder School of Technology in Bengaluru, focused on the intersection of modern web systems, computer vision, and applied machine learning.",
+      "I value architectural clarity: reliable data pipelines, defensive programming, clean TypeScript/Python interfaces, and shipping practical software without unnecessary abstractions.",
     ],
     statement:
-      "Full-stack engineer and machine learning practitioner building reliable web applications and intelligent data systems.",
+      "1st-year CS (AI & ML) undergraduate building reliable full-stack web applications and applied machine learning systems.",
     currently: [
-      "Building machine learning & computer vision pipelines with Python, OpenCV, and NumPy",
-      "Developing full-stack web applications and systems with Next.js, TypeScript, and Python",
-      "Open to software engineering and machine learning roles",
+      "1st-year B.Tech CSE (AI & ML) undergraduate at Bosscoder School of Technology (Class of 2030)",
+      "Building full-stack web apps with Next.js & TypeScript and on-device computer vision pipelines",
+      "Open to software & ML internships, hackathons, and open-source collaborations",
     ],
     photo: "/portrait.webp",
   },
@@ -299,33 +299,18 @@ export const profileData: Profile = {
 
   experience: [
     {
-      role: "Full-Stack & Machine Learning Systems Developer",
+      role: "Full-Stack & Applied ML Builder",
       organization: "Independent Development & Open Source",
-      period: "2024 — Present",
-      location: "Bengaluru, KA / Remote",
-      type: "Work",
+      period: "2026 — Present",
+      location: "Bengaluru, KA",
+      type: "Projects & Open Source",
       summary:
-        "Designing, building, and deploying client-side computer vision pipelines, full-stack Next.js applications, and interactive software systems.",
+        "Designing, building, and shipping browser-native computer vision tools, full-stack Next.js applications, and interactive software alongside 1st-year CS (AI & ML) studies.",
       bullets: [
         "Architected Sign-to-Voice, an accessibility computer vision engine running real-time ASL hand gesture tracking and speech synthesis over WebAssembly and WebGL with sub-20ms on-device latency.",
         "Developed The Crochet Diaryy, a full-stack e-commerce platform using Next.js 15 App Router, Prisma ORM, PostgreSQL, NextAuth.js v5, and Razorpay checkout.",
         "Built Lunexa, a responsive peer-to-peer collaborative learning web platform focused on clean indexing and zero layout shift.",
         "Programmed Moon Sweepers, an incremental automation mobile game built in Godot 4 and GDScript with custom touch mechanics and serialization.",
-      ],
-      placeholder: false,
-    },
-    {
-      role: "Computer Vision & Dataset Annotation Specialist",
-      organization: "Spatial Vision Research & Curation",
-      period: "2025",
-      location: "Bengaluru, KA",
-      type: "Research",
-      summary:
-        "Curated, verified, and audited large-scale spatial computer vision datasets for object detection and boundary segmentation pipelines.",
-      bullets: [
-        "Curated and labeled 1,000+ spatial images with precise 2D bounding boxes and polygon masks for object recognition models.",
-        "Engineered defensive Python data pre-processing scripts using OpenCV and NumPy for coordinate normalization and format conversion (YOLO/JSON).",
-        "Conducted strict Quality Assurance (QA) audits across image datasets to eliminate annotation drift and reduce false positives in downstream models.",
       ],
       placeholder: false,
     },
@@ -335,10 +320,10 @@ export const profileData: Profile = {
     {
       institution: "Bosscoder School of Technology (Partnered with S-VYASA)",
       degree: "Bachelor of Technology (B.Tech) - Computer Science (AI & Machine Learning)",
-      period: "2024 — Present",
+      period: "Aug 2026 — 2030 (1st Year)",
       location: "Bengaluru, KA",
       notes:
-        "Relevant Coursework: Data Structures & Algorithms, Foundations of AI & Machine Learning, Matrix Computations, Python Programming, Object-Oriented Programming, Database Management Systems.",
+        "Relevant Coursework: Data Structures & Algorithms, Foundations of AI & Machine Learning, Matrix Computations, Python Programming, Object-Oriented Programming.",
       placeholder: false,
     },
   ],
@@ -373,7 +358,7 @@ export const profileData: Profile = {
       title: "Sub-20ms On-Device ASL Interpretation: Bridging WebAssembly, WebGL & Speech Synthesis",
       description:
         "Architecting browser-native computer vision pipelines with client-side landmark tracking and zero-latency synthesized voice output without external GPU servers.",
-      publishedAt: "January 2026",
+      publishedAt: "November 2026",
       readTime: "6 min read",
       tags: ["WebAssembly", "WebGL", "Computer Vision", "Accessibility"],
       platform: "Case Study",
@@ -385,7 +370,7 @@ export const profileData: Profile = {
       title: "Architecting Resilient Modern E-Commerce with Next.js 15, Prisma & Razorpay",
       description:
         "Building high-performance e-commerce platforms using Next.js 15 App Router, persistent Zustand client state, and secure server-side transactional payment verification.",
-      publishedAt: "November 2025",
+      publishedAt: "October 2026",
       readTime: "4 min read",
       tags: ["Next.js 15", "TypeScript", "Prisma", "PostgreSQL"],
       platform: "Case Study",
@@ -397,7 +382,7 @@ export const profileData: Profile = {
       title: "Deterministic Incremental Loops & Touch Physics in Godot 4 / GDScript",
       description:
         "Structuring decoupled tick managers, upgrade graphs, and crash-safe local state serialization for mobile incremental automation games.",
-      publishedAt: "October 2025",
+      publishedAt: "September 2026",
       readTime: "5 min read",
       tags: ["Godot 4", "GDScript", "State Architecture", "Mobile"],
       platform: "Case Study",
