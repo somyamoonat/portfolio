@@ -4,8 +4,10 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 
 /**
- * Subtle, high-craft Swiss architectural dot-and-crosshair background
- * with a soft cursor-following spotlight. Replaces the heavy 3D tile grid.
+ * Interactive Swiss architectural square-grid and crosshair pattern background
+ * inspired by Framer's Interactive Pattern & Scaling Square Grid components.
+ * Renders a crisp hairline square grid with cursor-reactive '+' intersections
+ * and subtle active-cell framing in Atelier Vermilion.
  */
 export function EditorialGridBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -22,13 +24,13 @@ export function EditorialGridBackground() {
     let height = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Smooth cursor spotlight state
     const pointer = {
       x: width * 0.65,
       y: height * 0.3,
       targetX: width * 0.65,
       targetY: height * 0.3,
       active: false,
+      intensity: 0,
     };
 
     const isDarkTheme = () =>
@@ -48,109 +50,140 @@ export function EditorialGridBackground() {
     const draw = () => {
       const dark = isDarkTheme();
 
-      // Smoothly interpolate pointer position
       if (!shouldReduceMotion) {
-        pointer.x += (pointer.targetX - pointer.x) * 0.08;
-        pointer.y += (pointer.targetY - pointer.y) * 0.08;
+        pointer.x += (pointer.targetX - pointer.x) * 0.1;
+        pointer.y += (pointer.targetY - pointer.y) * 0.1;
+        const targetIntensity = pointer.active ? 1 : 0.35;
+        pointer.intensity += (targetIntensity - pointer.intensity) * 0.06;
       }
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Subtle ambient top-right radial wash
+      // 1. Subtle ambient editorial wash (top-right)
       const ambientGrad = ctx.createRadialGradient(
-        width * 0.78,
+        width * 0.8,
         height * 0.12,
         0,
-        width * 0.78,
+        width * 0.8,
         height * 0.12,
-        Math.max(width, height) * 0.65
+        Math.max(width, height) * 0.6
       );
       if (dark) {
-        ambientGrad.addColorStop(0, "rgba(232, 74, 39, 0.07)");
-        ambientGrad.addColorStop(0.45, "rgba(232, 74, 39, 0.02)");
+        ambientGrad.addColorStop(0, "rgba(232, 74, 39, 0.06)");
+        ambientGrad.addColorStop(0.5, "rgba(232, 74, 39, 0.015)");
         ambientGrad.addColorStop(1, "rgba(13, 14, 17, 0)");
       } else {
-        ambientGrad.addColorStop(0, "rgba(190, 53, 22, 0.055)");
-        ambientGrad.addColorStop(0.45, "rgba(190, 53, 22, 0.015)");
+        ambientGrad.addColorStop(0, "rgba(190, 53, 22, 0.045)");
+        ambientGrad.addColorStop(0.5, "rgba(190, 53, 22, 0.01)");
         ambientGrad.addColorStop(1, "rgba(247, 246, 242, 0)");
       }
       ctx.fillStyle = ambientGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Cursor-following soft spotlight
-      if (!shouldReduceMotion) {
+      // 2. Architectural square grid lines
+      const spacing = 48;
+      const cols = Math.ceil(width / spacing) + 1;
+      const rows = Math.ceil(height / spacing) + 1;
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = dark
+        ? "rgba(255, 255, 255, 0.042)"
+        : "rgba(140, 137, 122, 0.11)";
+
+      ctx.beginPath();
+      for (let c = 0; c <= cols; c++) {
+        const x = c * spacing + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = r * spacing + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+      }
+      ctx.stroke();
+
+      // 3. Cursor-reactive active cell highlight & spotlight glow
+      if (!shouldReduceMotion && pointer.active) {
+        const cellCol = Math.floor(pointer.x / spacing);
+        const cellRow = Math.floor(pointer.y / spacing);
+        const cellX = cellCol * spacing;
+        const cellY = cellRow * spacing;
+
+        ctx.fillStyle = dark
+          ? `rgba(232, 74, 39, ${0.045 * pointer.intensity})`
+          : `rgba(190, 53, 22, ${0.032 * pointer.intensity})`;
+        ctx.fillRect(cellX + 1, cellY + 1, spacing - 1, spacing - 1);
+
+        ctx.strokeStyle = dark
+          ? `rgba(232, 74, 39, ${0.22 * pointer.intensity})`
+          : `rgba(190, 53, 22, ${0.18 * pointer.intensity})`;
+        ctx.strokeRect(cellX + 0.5, cellY + 0.5, spacing, spacing);
+
         const spotGrad = ctx.createRadialGradient(
           pointer.x,
           pointer.y,
           0,
           pointer.x,
           pointer.y,
-          340
+          260
         );
         if (dark) {
-          spotGrad.addColorStop(0, "rgba(232, 74, 39, 0.065)");
-          spotGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.015)");
+          spotGrad.addColorStop(0, "rgba(232, 74, 39, 0.055)");
+          spotGrad.addColorStop(0.55, "rgba(255, 255, 255, 0.012)");
           spotGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         } else {
-          spotGrad.addColorStop(0, "rgba(190, 53, 22, 0.045)");
-          spotGrad.addColorStop(0.5, "rgba(18, 19, 22, 0.012)");
+          spotGrad.addColorStop(0, "rgba(190, 53, 22, 0.04)");
+          spotGrad.addColorStop(0.55, "rgba(18, 19, 22, 0.008)");
           spotGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         }
         ctx.fillStyle = spotGrad;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // 3. Precision architectural dot matrix + major crosshairs
-      const spacing = 36;
-      const majorEvery = 4; // Every 144px draw a subtle '+' crosshair
-      const spotlightRadius = 260;
+      // 4. Interactive '+' crosshairs at grid intersections
+      const spotlightRadius = 240;
+      for (let r = 0; r <= rows; r++) {
+        const y = r * spacing + 0.5;
+        for (let c = 0; c <= cols; c++) {
+          const x = c * spacing + 0.5;
 
-      const cols = Math.ceil(width / spacing) + 1;
-      const rows = Math.ceil(height / spacing) + 1;
+          let proximity = 0;
+          if (!shouldReduceMotion) {
+            const dist = Math.hypot(x - pointer.x, y - pointer.y);
+            const raw = Math.max(0, 1 - dist / spotlightRadius);
+            // Smooth cubic falloff
+            proximity = raw * raw * (3 - 2 * raw) * pointer.intensity;
+          }
 
-      for (let r = 0; r < rows; r++) {
-        const y = r * spacing;
-        const isMajorY = r % majorEvery === 0;
+          const isMajor = r % 3 === 0 && c % 3 === 0;
+          const baseAlpha = dark
+            ? isMajor
+              ? 0.16
+              : 0.075
+            : isMajor
+              ? 0.18
+              : 0.085;
+          const alpha = baseAlpha + proximity * (dark ? 0.52 : 0.45);
+          const arm = (isMajor ? 3.5 : 2.25) + proximity * 2.5;
 
-        for (let c = 0; c < cols; c++) {
-          const x = c * spacing;
-          const isMajorX = c % majorEvery === 0;
-          const isMajor = isMajorX && isMajorY;
-
-          const dx = x - pointer.x;
-          const dy = y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          const proximity = shouldReduceMotion
-            ? 0
-            : Math.max(0, 1 - dist / spotlightRadius);
-
-          if (isMajor) {
-            const baseAlpha = dark ? 0.14 : 0.12;
-            const alpha = baseAlpha + proximity * (dark ? 0.35 : 0.28);
-            ctx.strokeStyle =
-              proximity > 0.25
-                ? dark
-                  ? `rgba(232, 74, 39, ${alpha})`
-                  : `rgba(190, 53, 22, ${alpha})`
-                : dark
-                  ? `rgba(142, 146, 158, ${alpha})`
-                  : `rgba(85, 89, 100, ${alpha})`;
-            ctx.lineWidth = 1;
-            const arm = 3.5;
-            ctx.beginPath();
-            ctx.moveTo(x - arm, y);
-            ctx.lineTo(x + arm, y);
-            ctx.moveTo(x, y - arm);
-            ctx.lineTo(x, y + arm);
-            ctx.stroke();
+          if (proximity > 0.18) {
+            ctx.strokeStyle = dark
+              ? `rgba(232, 74, 39, ${alpha})`
+              : `rgba(190, 53, 22, ${alpha})`;
           } else {
-            const baseAlpha = dark ? 0.09 : 0.08;
-            const alpha = baseAlpha + proximity * (dark ? 0.22 : 0.18);
-            ctx.fillStyle = dark
+            ctx.strokeStyle = dark
               ? `rgba(142, 146, 158, ${alpha})`
               : `rgba(85, 89, 100, ${alpha})`;
-            ctx.fillRect(x - 0.5, y - 0.5, 1.25, 1.25);
           }
+
+          ctx.lineWidth = proximity > 0.4 ? 1.25 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x - arm, y);
+          ctx.lineTo(x + arm, y);
+          ctx.moveTo(x, y - arm);
+          ctx.lineTo(x, y + arm);
+          ctx.stroke();
         }
       }
 
@@ -165,12 +198,17 @@ export function EditorialGridBackground() {
       pointer.active = true;
     };
 
+    const handlePointerLeave = () => {
+      pointer.active = false;
+    };
+
     resize();
     draw();
 
     window.addEventListener("resize", resize, { passive: true });
     if (!shouldReduceMotion) {
       window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.addEventListener("mouseleave", handlePointerLeave);
     }
 
     const observer = new MutationObserver(() => {
@@ -187,6 +225,7 @@ export function EditorialGridBackground() {
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("mouseleave", handlePointerLeave);
       observer.disconnect();
     };
   }, [shouldReduceMotion]);
