@@ -87,25 +87,79 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
   const fileInputRef = useRef<HTMLInputElement>(null);
   const portraitInputRef = useRef<HTMLInputElement>(null);
 
+  const compressImageFile = async (file: File, maxWidth: number): Promise<File> => {
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (
+      file.type === "image/svg+xml" ||
+      file.type === "image/gif" ||
+      ext === "svg" ||
+      ext === "gif"
+    ) {
+      return file;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+      const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+      const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+
+      ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+      bitmap.close();
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/webp", 0.85)
+      );
+
+      if (!blob) return file;
+      const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
+      return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+    } catch {
+      return file;
+    }
+  };
+
+  const parseJsonSafe = async (res: Response) => {
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return {
+        success: false,
+        error: `Upload failed (HTTP ${res.status}): ${text.slice(0, 120) || res.statusText}`,
+      };
+    }
+  };
+
   const handlePortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
 
     setUploadingPortrait(true);
     setStatusMessage(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("slug", "portrait");
-    formData.append("pin", pin);
-
     try {
+      const file = await compressImageFile(rawFile, 1200);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("slug", "portrait");
+      formData.append("pin", pin);
+
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         headers: { "x-admin-pin": pin },
         body: formData,
       });
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (data.success) {
         setPortraitCacheBust(Date.now());
         setStatusMessage({
@@ -118,8 +172,11 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
       } else {
         setStatusMessage({ type: "error", text: data.error || "Failed to upload portrait." });
       }
-    } catch {
-      setStatusMessage({ type: "error", text: "Network error uploading portrait." });
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err instanceof Error ? `Upload error: ${err.message}` : "Network error uploading portrait.",
+      });
     } finally {
       setUploadingPortrait(false);
       if (portraitInputRef.current) portraitInputRef.current.value = "";
@@ -130,16 +187,17 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
     const files = e.target.files;
     if (!files || files.length === 0 || !editingProject) return;
 
-    const file = files[0];
+    const rawFile = files[0];
     setUploadingImage(true);
     setStatusMessage(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("slug", editingProject.slug || "screenshot");
-    formData.append("pin", pin);
-
     try {
+      const file = await compressImageFile(rawFile, 1920);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("slug", editingProject.slug || "screenshot");
+      formData.append("pin", pin);
+
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         headers: {
@@ -148,7 +206,7 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (data.success && data.url) {
         const newImage = {
           src: data.url,

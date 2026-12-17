@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 
 const ADMIN_PIN = process.env.ADMIN_PIN;
@@ -72,10 +71,9 @@ export async function POST(request: Request) {
     }
 
     const rawBytes = await file.arrayBuffer();
-    const rawBuffer = Buffer.from(rawBytes);
+    const outputBuffer = Buffer.from(rawBytes);
 
     let ext = "webp";
-    let outputBuffer: Buffer = rawBuffer;
     const mimeType = file.type;
     const nameExt = file.name.split(".").pop()?.toLowerCase();
 
@@ -83,23 +81,22 @@ export async function POST(request: Request) {
       ext = "svg";
     } else if (mimeType === "image/gif" || nameExt === "gif") {
       ext = "gif";
+    } else if (mimeType === "image/webp" || nameExt === "webp") {
+      ext = "webp";
+    } else if (mimeType === "image/png" || nameExt === "png") {
+      ext = "png";
+    } else if (
+      mimeType === "image/jpeg" ||
+      mimeType === "image/jpg" ||
+      nameExt === "jpg" ||
+      nameExt === "jpeg"
+    ) {
+      ext = "jpg";
     } else {
-      // Auto-orient, resize sensibly, convert to WebP, and strip all EXIF/GPS metadata
-      try {
-        outputBuffer = await sharp(rawBuffer)
-          .rotate()
-          .resize({
-            width: isPortraitTarget ? 1200 : 1920,
-            withoutEnlargement: true,
-          })
-          .webp({ quality: 85 })
-          .toBuffer();
-        ext = "webp";
-      } catch {
-        if (mimeType === "image/jpeg" || mimeType === "image/jpg") ext = "jpg";
-        else if (mimeType === "image/png") ext = "png";
-        else if (mimeType === "image/webp") ext = "webp";
-      }
+      return NextResponse.json(
+        { success: false, error: "Unsupported image format. Please use PNG, JPG, WebP, GIF, or SVG." },
+        { status: 400 }
+      );
     }
 
     const cleanSlug =
