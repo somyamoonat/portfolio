@@ -126,7 +126,12 @@
     "technologies": [
       "JavaScript"
     ],
-    "images": [],
+    "images": [
+      {
+        "src": "/projects/parking-3d-1797484856107.webp",
+        "alt": "Parking 3D application screenshot"
+      }
+    ],
     "githubUrl": "https://github.com/somyamoonat/Parking-3D",
     "featured": true,
     "placeholder": false
