@@ -1,41 +1,5 @@
 [
   {
-    "slug": "lost-and-found-portal-for-college",
-    "title": "lost and found portal for college",
-    "tagline": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
-    "year": "2026",
-    "category": "Web Systems",
-    "role": "Lead Developer",
-    "problem": "Engineered lost-and-found-portal to solve key technical challenges in full-stack.",
-    "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
-    "description": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
-    "highlights": [
-      "Developed using TypeScript with defensive software practices and robust test suites",
-      "Maintained public repository with clean commits and documentation"
-    ],
-    "technologies": [
-      "TypeScript"
-    ],
-    "images": [
-      {
-        "src": "/projects/lost-and-found-portal-for-colleg-1797484132239.webp",
-        "alt": "lost and found portal for college application screenshot"
-      },
-      {
-        "src": "/projects/lost-and-found-portal-for-colleg-1797484147957.webp",
-        "alt": "lost and found portal for college application screenshot"
-      },
-      {
-        "src": "/projects/lost-and-found-portal-for-colleg-1797484181073.webp",
-        "alt": "lost and found portal for college application screenshot"
-      }
-    ],
-    "githubUrl": "https://github.com/somyamoonat/lost-and-found-portal",
-    "liveUrl": "https://bst-lost-and-found.vercel.app/",
-    "featured": true,
-    "placeholder": false
-  },
-  {
     "slug": "sign-to-voice",
     "title": "Sign Language Interpreter — Real-Time ASL to Voice Engine",
     "tagline": "Real-time computer vision system translating ASL hand gestures into spoken voice on-device.",
@@ -70,24 +34,38 @@
     "liveUrl": "https://signtovoice.vercel.app/"
   },
   {
-    "slug": "parking-3d",
-    "title": "Parking 3D",
-    "tagline": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
+    "slug": "lost-and-found-portal-for-college",
+    "title": "lost and found portal for college",
+    "tagline": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
     "year": "2026",
-    "category": "Full-Stack",
+    "category": "Web Systems",
     "role": "Lead Developer",
-    "problem": "Engineered Parking-3D to solve key technical challenges in full-stack.",
+    "problem": "Engineered lost-and-found-portal to solve key technical challenges in full-stack.",
     "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
-    "description": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
+    "description": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
     "highlights": [
-      "Developed using JavaScript with defensive software practices and robust test suites",
+      "Developed using TypeScript with defensive software practices and robust test suites",
       "Maintained public repository with clean commits and documentation"
     ],
     "technologies": [
-      "JavaScript"
+      "TypeScript"
     ],
-    "images": [],
-    "githubUrl": "https://github.com/somyamoonat/Parking-3D",
+    "images": [
+      {
+        "src": "/projects/lost-and-found-portal-for-colleg-1797484132239.webp",
+        "alt": "lost and found portal for college application screenshot"
+      },
+      {
+        "src": "/projects/lost-and-found-portal-for-colleg-1797484147957.webp",
+        "alt": "lost and found portal for college application screenshot"
+      },
+      {
+        "src": "/projects/lost-and-found-portal-for-colleg-1797484181073.webp",
+        "alt": "lost and found portal for college application screenshot"
+      }
+    ],
+    "githubUrl": "https://github.com/somyamoonat/lost-and-found-portal",
+    "liveUrl": "https://bst-lost-and-found.vercel.app/",
     "featured": true,
     "placeholder": false
   },
@@ -132,34 +110,24 @@
     "liveUrl": "https://crochetdiaryy.vercel.app/"
   },
   {
-    "slug": "moon-sweepers",
-    "title": "Moon Sweepers — Tactical Automation & Incremental Game",
-    "tagline": "Tactile incremental cleaning & automation mobile game built in Godot 4 / GDScript.",
+    "slug": "parking-3d",
+    "title": "Parking 3D",
+    "tagline": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
     "year": "2026",
-    "category": "Web Systems",
-    "role": "Game & Systems Programmer",
-    "problem": "Mobile games often rely on predatory mechanics and bloated engines rather than clean, tactile physics and responsive state management.",
-    "outcome": "Engineered an incremental cleaning and factory automation mobile game in Godot 4 with customized regolith gathering physics, modular upgrades, and responsive touch controls.",
-    "description": "A tactile incremental game built in Godot 4 for mobile devices. Features state-driven factory automation, asteroid regolith compression pipelines, and custom physics simulation.",
+    "category": "Full-Stack",
+    "role": "Lead Developer",
+    "problem": "Engineered Parking-3D to solve key technical challenges in full-stack.",
+    "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
+    "description": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
     "highlights": [
-      "Implemented custom incremental economy and automation logic in GDScript with zero frame drops",
-      "Designed one-finger touch gesture interaction model for smooth mobile gameplay",
-      "Architected modular upgrade trees and persistent local save state serialization"
+      "Developed using JavaScript with defensive software practices and robust test suites",
+      "Maintained public repository with clean commits and documentation"
     ],
     "technologies": [
-      "Godot 4",
-      "GDScript",
-      "Game Architecture",
-      "Physics Simulation",
-      "Mobile Development"
+      "JavaScript"
     ],
-    "images": [
-      {
-        "src": "/projects/moon-sweepers-1794893697069.webp",
-        "alt": "Moon Sweepers — Tactical Automation & Incremental Game application screenshot"
-      }
-    ],
-    "githubUrl": "https://github.com/somyamoonat/Moon-Sweepers-Android",
+    "images": [],
+    "githubUrl": "https://github.com/somyamoonat/Parking-3D",
     "featured": true,
     "placeholder": false
   },
@@ -207,5 +175,37 @@
     "featured": true,
     "placeholder": false,
     "liveUrl": "https://lunexaedu.vercel.app/"
+  },
+  {
+    "slug": "moon-sweepers",
+    "title": "Moon Sweepers — Tactical Automation & Incremental Game",
+    "tagline": "Tactile incremental cleaning & automation mobile game built in Godot 4 / GDScript.",
+    "year": "2026",
+    "category": "Web Systems",
+    "role": "Game & Systems Programmer",
+    "problem": "Mobile games often rely on predatory mechanics and bloated engines rather than clean, tactile physics and responsive state management.",
+    "outcome": "Engineered an incremental cleaning and factory automation mobile game in Godot 4 with customized regolith gathering physics, modular upgrades, and responsive touch controls.",
+    "description": "A tactile incremental game built in Godot 4 for mobile devices. Features state-driven factory automation, asteroid regolith compression pipelines, and custom physics simulation.",
+    "highlights": [
+      "Implemented custom incremental economy and automation logic in GDScript with zero frame drops",
+      "Designed one-finger touch gesture interaction model for smooth mobile gameplay",
+      "Architected modular upgrade trees and persistent local save state serialization"
+    ],
+    "technologies": [
+      "Godot 4",
+      "GDScript",
+      "Game Architecture",
+      "Physics Simulation",
+      "Mobile Development"
+    ],
+    "images": [
+      {
+        "src": "/projects/moon-sweepers-1794893697069.webp",
+        "alt": "Moon Sweepers — Tactical Automation & Incremental Game application screenshot"
+      }
+    ],
+    "githubUrl": "https://github.com/somyamoonat/Moon-Sweepers-Android",
+    "featured": true,
+    "placeholder": false
   }
 ]
