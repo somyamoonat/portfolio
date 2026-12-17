@@ -1,5 +1,41 @@
 [
   {
+    "slug": "lost-and-found-portal-for-college",
+    "title": "lost and found portal for college",
+    "tagline": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
+    "year": "2026",
+    "category": "Web Systems",
+    "role": "Lead Developer",
+    "problem": "Engineered lost-and-found-portal to solve key technical challenges in full-stack.",
+    "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
+    "description": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
+    "highlights": [
+      "Developed using TypeScript with defensive software practices and robust test suites",
+      "Maintained public repository with clean commits and documentation"
+    ],
+    "technologies": [
+      "TypeScript"
+    ],
+    "images": [
+      {
+        "src": "/projects/lost-and-found-portal-for-colleg-1797484132239.webp",
+        "alt": "lost and found portal for college application screenshot"
+      },
+      {
+        "src": "/projects/lost-and-found-portal-for-colleg-1797484147957.webp",
+        "alt": "lost and found portal for college application screenshot"
+      },
+      {
+        "src": "/projects/lost-and-found-portal-for-colleg-1797484181073.webp",
+        "alt": "lost and found portal for college application screenshot"
+      }
+    ],
+    "githubUrl": "https://github.com/somyamoonat/lost-and-found-portal",
+    "liveUrl": "https://bst-lost-and-found.vercel.app/",
+    "featured": true,
+    "placeholder": false
+  },
+  {
     "slug": "parking-3d",
     "title": "Parking 3D",
     "tagline": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
