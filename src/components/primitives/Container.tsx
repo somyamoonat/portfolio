@@ -15,9 +15,9 @@ export function Container({
   ...props
 }: ContainerProps) {
   const sizeClasses = {
-    content: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8",
+    content: "max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12",
     prose: "max-w-3xl mx-auto px-4 sm:px-6",
-    full: "w-full px-4 sm:px-6 lg:px-8",
+    full: "w-full px-5 sm:px-8 lg:px-12",
   };
 
   return (

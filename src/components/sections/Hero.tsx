@@ -12,6 +12,7 @@ export function Hero() {
 
   const featuredProject =
     projects.find((p) => p.featured) ?? projects[0];
+  const featuredThumb = featuredProject?.images?.[0];
 
   const nameParts = personal.name.split(" ");
   const firstName = nameParts[0] ?? personal.name;
@@ -52,21 +53,8 @@ export function Hero() {
     <Section
       spacing="md"
       bordered
-      className="relative pt-10 sm:pt-14 md:pt-16 pb-14 sm:pb-20 overflow-hidden"
+      className="relative pt-8 sm:pt-12 md:pt-14 pb-14 sm:pb-20 overflow-hidden"
     >
-      {/* Architectural compass / hairline geometric accent */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 800 600"
-        fill="none"
-        className="pointer-events-none absolute right-0 top-0 h-full w-auto opacity-[0.18] dark:opacity-[0.14] text-border-strong select-none"
-      >
-        <circle cx="620" cy="180" r="240" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
-        <circle cx="620" cy="180" r="160" stroke="currentColor" strokeWidth="1" />
-        <line x1="620" y1="-60" x2="620" y2="420" stroke="currentColor" strokeWidth="1" />
-        <line x1="380" y1="180" x2="860" y2="180" stroke="currentColor" strokeWidth="1" />
-      </svg>
-
       <Container className="relative z-10">
         <motion.div
           initial="hidden"
@@ -76,7 +64,7 @@ export function Hero() {
           {/* Editorial Masthead Bar */}
           <motion.div
             variants={itemVariants}
-            className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-10 sm:mb-12 border-b border-border-hairline font-mono text-[11px] uppercase tracking-widest text-text-muted"
+            className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-10 sm:mb-14 border-b border-border-hairline font-mono text-[11px] uppercase tracking-widest text-text-muted"
           >
             <div className="flex items-center gap-2.5">
               <span className="text-accent font-semibold">[00 / INDEX]</span>
@@ -104,21 +92,22 @@ export function Hero() {
             </div>
           </motion.div>
 
-          {/* 12-Column Asymmetrical Monograph Spread */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* 12-Column Wide Studio Spread */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Column: Statement, Typography & Primary Actions */}
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
                 <motion.div
                   variants={itemVariants}
-                  className="font-mono text-xs uppercase tracking-widest text-accent font-medium mb-4 sm:mb-5"
+                  className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-accent font-medium mb-5"
                 >
-                  {personal.heroEyebrowRole}
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                  <span>{personal.heroEyebrowRole}</span>
                 </motion.div>
 
                 <motion.h1
                   variants={itemVariants}
-                  className="font-serif text-6xl sm:text-7xl md:text-8xl lg:text-[7.25rem] tracking-tight leading-[0.88] font-normal text-text-primary mb-7 sm:mb-9"
+                  className="font-serif text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] tracking-tight leading-[0.88] font-normal text-text-primary mb-7 sm:mb-9"
                 >
                   <span className="block">{firstName}</span>
                   {lastName && (
@@ -133,19 +122,19 @@ export function Hero() {
 
                 <motion.p
                   variants={itemVariants}
-                  className="font-sans font-light text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed max-w-[48ch] mb-8 sm:mb-10"
+                  className="font-sans font-light text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed max-w-[52ch] mb-8 sm:mb-10"
                 >
                   {personal.heroSubline}
                 </motion.p>
               </div>
 
               {/* Actions & Social Links */}
-              <motion.div variants={itemVariants} className="space-y-5">
+              <motion.div variants={itemVariants} className="space-y-6">
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   <Button
                     variant="primary"
                     href="#contact"
-                    className="rounded-none"
+                    className="rounded-xs"
                   >
                     <span>GET IN TOUCH</span>
                     <span
@@ -159,7 +148,7 @@ export function Hero() {
                   <Button
                     variant="secondary"
                     href="#work"
-                    className="rounded-none"
+                    className="rounded-xs"
                   >
                     <span>SELECTED WORK</span>
                     <span className="text-text-muted select-none" aria-hidden="true">
@@ -172,7 +161,7 @@ export function Hero() {
                     href={contact.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-none border border-border-hairline hover:border-accent"
+                    className="rounded-xs border border-border-hairline hover:border-accent"
                   >
                     <span>RESUME</span>
                     <span className="text-text-muted select-none" aria-hidden="true">
@@ -181,7 +170,7 @@ export function Hero() {
                   </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-wider text-text-muted">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 font-mono text-[11px] uppercase tracking-wider text-text-muted">
                   {socials.github && (
                     <a
                       href={socials.github.url}
@@ -219,29 +208,29 @@ export function Hero() {
               </motion.div>
             </div>
 
-            {/* Right Column: Structured Engineering Dossier Card */}
+            {/* Right Column: Studio Dossier & Featured Build Preview */}
             <motion.aside
               variants={itemVariants}
               aria-label="Engineering Dossier"
-              className="lg:col-span-5 border border-border-strong bg-surface/85 backdrop-blur-md corner-ticks"
+              className="lg:col-span-5 border border-border-hairline bg-surface/90 backdrop-blur-md corner-ticks rounded-xs shadow-[0_24px_60px_-24px_rgba(0,0,0,0.12)]"
             >
               {/* Dossier Header */}
-              <div className="px-5 py-3 border-b border-border-hairline flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-text-muted bg-surface-subtle/50">
+              <div className="px-5 py-3 border-b border-border-hairline flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-text-muted bg-surface-subtle/60">
                 <span>DOSSIER // 2026</span>
-                <span className="text-text-secondary">B.TECH CS (AI & ML)</span>
+                <span className="text-text-secondary">B.TECH CS (AI &amp; ML)</span>
               </div>
 
               {/* Identity Strip */}
               <div className="p-5 border-b border-border-hairline flex items-center gap-4">
                 {personal.photo && (
-                  <div className="relative w-16 h-20 shrink-0 border border-border-subtle overflow-hidden bg-surface-subtle">
+                  <div className="relative w-16 h-16 shrink-0 border border-border-subtle rounded-xs overflow-hidden bg-surface-subtle">
                     <Image
                       src={personal.photo}
                       alt={`Portrait of ${personal.name}`}
                       fill
                       sizes="64px"
                       priority
-                      className="object-cover object-center grayscale contrast-110"
+                      className="object-cover object-center"
                     />
                   </div>
                 )}
@@ -252,7 +241,7 @@ export function Hero() {
                   <div className="font-mono text-[11px] text-text-secondary mt-1 truncate">
                     Bosscoder School of Technology
                   </div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-text-muted mt-1">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-text-muted mt-0.5">
                     {personal.location}
                   </div>
                 </div>
@@ -260,22 +249,13 @@ export function Hero() {
 
               {/* Core Focus Index */}
               <div className="divide-y divide-border-hairline border-b border-border-hairline">
-                <div className="px-5 py-2.5 font-mono text-[10px] uppercase tracking-widest text-text-muted bg-surface-subtle/30">
+                <div className="px-5 py-2 font-mono text-[10px] uppercase tracking-widest text-text-muted bg-surface-subtle/30">
                   CORE ENGINEERING FOCUS
                 </div>
                 {personal.heroFocusItems.map((item, idx) => (
-                  <motion.div
+                  <div
                     key={item}
-                    whileHover={
-                      shouldReduceMotion
-                        ? undefined
-                        : {
-                            x: 3,
-                            backgroundColor: "var(--surface-subtle)",
-                            transition: { type: "spring", stiffness: 400, damping: 28 },
-                          }
-                    }
-                    className="px-5 py-3 flex items-center justify-between font-mono text-xs transition-colors"
+                    className="px-5 py-2.5 flex items-center justify-between font-mono text-xs"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-accent font-semibold">
@@ -286,40 +266,51 @@ export function Hero() {
                     <span className="text-text-muted text-[10px]" aria-hidden="true">
                       /
                     </span>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
 
-              {/* Featured Build Spotlight */}
+              {/* Featured Build Spotlight with Live Preview */}
               {featuredProject && (
-                <div className="p-5 bg-surface-subtle/25">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-text-muted mb-2">
+                <Link
+                  href={`/work/${featuredProject.slug}`}
+                  className="group block p-5 bg-surface-subtle/20 hover:bg-surface-subtle/45 transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-text-muted mb-3">
                     <span className="text-accent font-semibold">FEATURED BUILD</span>
                     <span>
                       {featuredProject.category} · {featuredProject.year}
                     </span>
                   </div>
-                  <Link
-                    href={`/work/${featuredProject.slug}`}
-                    className="group block focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    <div className="font-serif text-xl text-text-primary group-hover:text-accent transition-colors leading-snug">
-                      {featuredProject.title}
+
+                  {featuredThumb && (
+                    <div className="relative w-full aspect-[16/9] mb-3.5 border border-border-hairline rounded-xs overflow-hidden bg-surface-subtle">
+                      <Image
+                        src={featuredThumb.src}
+                        alt={featuredThumb.alt}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 480px"
+                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
                     </div>
-                    <p className="text-xs text-text-secondary leading-relaxed mt-1.5 line-clamp-2">
-                      {featuredProject.tagline}
-                    </p>
-                    <div className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-text-primary group-hover:text-accent transition-colors">
-                      <span>VIEW CASE STUDY</span>
-                      <span
-                        className="transition-transform duration-150 group-hover:translate-x-1"
-                        aria-hidden="true"
-                      >
-                        →
-                      </span>
-                    </div>
-                  </Link>
-                </div>
+                  )}
+
+                  <div className="font-serif text-xl text-text-primary group-hover:text-accent transition-colors leading-snug">
+                    {featuredProject.title}
+                  </div>
+                  <p className="text-xs text-text-secondary leading-relaxed mt-1 line-clamp-2">
+                    {featuredProject.tagline}
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-text-primary group-hover:text-accent transition-colors">
+                    <span>VIEW CASE STUDY</span>
+                    <span
+                      className="transition-transform duration-150 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                  </div>
+                </Link>
               )}
 
               {/* Dossier Footer */}
