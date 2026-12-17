@@ -58,6 +58,11 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
 
   // Projects state
   const [projects, setProjects] = useState<Project[]>([]);
+  const [savedOrderSlugs, setSavedOrderSlugs] = useState<string[] | null>(null);
+  const [orderDirty, setOrderDirty] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -514,6 +519,8 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
       const data = await res.json();
       if (data.success) {
         setProjects(data.projects);
+        setOrderDirty(false);
+        setSavedOrderSlugs(null);
         try {
           localStorage.setItem("somya_portfolio_projects", JSON.stringify(data.projects));
           window.dispatchEvent(new CustomEvent("projects-updated", { detail: data.projects }));
@@ -529,6 +536,70 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
     } catch {
       alert("Network error deleting project.");
     }
+  };
+
+  const reorderProjects = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex || toIndex < 0 || toIndex >= projects.length) return;
+    if (!orderDirty) {
+      setSavedOrderSlugs(projects.map((p) => p.slug));
+    }
+    setProjects((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
+    setOrderDirty(true);
+    setStatusMessage(null);
+  };
+
+  const handleSaveOrder = async () => {
+    setSavingOrder(true);
+    setStatusMessage(null);
+    try {
+      const res = await fetch("/api/admin/projects", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-pin": pin,
+        },
+        body: JSON.stringify({ slugs: projects.map((p) => p.slug) }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProjects(data.projects);
+        setOrderDirty(false);
+        setSavedOrderSlugs(null);
+        try {
+          localStorage.setItem("somya_portfolio_projects", JSON.stringify(data.projects));
+          window.dispatchEvent(new CustomEvent("projects-updated", { detail: data.projects }));
+        } catch {}
+        const commitMsg = data.committed
+          ? "Project order saved and committed to GitHub! Vercel is redeploying."
+          : "Project order saved successfully!";
+        setStatusMessage({ type: "success", text: commitMsg });
+        router.refresh();
+      } else {
+        setStatusMessage({ type: "error", text: data.error || "Failed to save project order." });
+      }
+    } catch {
+      setStatusMessage({ type: "error", text: "Network error occurred while saving order." });
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const handleResetOrder = () => {
+    if (!savedOrderSlugs) return;
+    const bySlug = new Map(projects.map((p) => [p.slug, p]));
+    const restored = savedOrderSlugs
+      .map((slug) => bySlug.get(slug))
+      .filter((p): p is Project => Boolean(p));
+    if (restored.length === projects.length) {
+      setProjects(restored);
+    }
+    setOrderDirty(false);
+    setSavedOrderSlugs(null);
   };
 
   const managerContent = (
@@ -1165,6 +1236,33 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                   </div>
                 )}
 
+                {/* Unsaved Order Banner */}
+                {orderDirty && (
+                  <div className="p-3.5 border border-accent/40 bg-accent/10 rounded-xs flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+                    <span className="text-text-primary">
+                      Project order modified — save to update the live site.
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleResetOrder}
+                        disabled={savingOrder}
+                        className="px-3 py-1.5 border border-border-hairline hover:border-border-strong bg-surface text-text-secondary hover:text-text-primary rounded-xs transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        Reset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSaveOrder}
+                        disabled={savingOrder}
+                        className="px-3.5 py-1.5 bg-accent text-on-accent hover:bg-accent-hover rounded-xs transition-colors font-semibold cursor-pointer disabled:opacity-50"
+                      >
+                        {savingOrder ? "Saving Order..." : "Save Order"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Projects List */}
                 {projects.length === 0 ? (
                   <div className="py-12 text-center font-mono text-xs text-text-muted">
@@ -1175,26 +1273,84 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                     {projects.map((project, idx) => (
                       <div
                         key={project.slug}
-                        className="p-4 border border-border-hairline bg-surface/50 hover:bg-surface transition-colors rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        draggable
+                        onDragStart={() => {
+                          setDraggedIndex(idx);
+                          setDragOverIndex(idx);
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (dragOverIndex !== idx) {
+                            setDragOverIndex(idx);
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (draggedIndex !== null && draggedIndex !== idx) {
+                            reorderProjects(draggedIndex, idx);
+                          }
+                          setDraggedIndex(null);
+                          setDragOverIndex(null);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedIndex(null);
+                          setDragOverIndex(null);
+                        }}
+                        className={`p-4 border transition-colors rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                          dragOverIndex === idx && draggedIndex !== idx
+                            ? "border-accent bg-accent/5"
+                            : "border-border-hairline bg-surface/50 hover:bg-surface"
+                        } ${draggedIndex === idx ? "opacity-50" : ""}`}
                       >
-                        <div className="space-y-1 max-w-md">
-                          <div className="flex items-center gap-2 font-mono text-[11px] text-text-muted">
-                            <span className="text-accent font-semibold">{String(idx + 1).padStart(2, "0")}.</span>
-                            <span className="text-text-secondary uppercase">{project.category}</span>
-                            <span>•</span>
-                            <span>{project.year}</span>
-                            {project.featured && (
-                              <span className="px-1.5 py-0.5 text-[9px] bg-accent/15 text-accent border border-accent/30 rounded-xs uppercase">
-                                Featured
-                              </span>
-                            )}
+                        <div className="flex items-start gap-3 max-w-md">
+                          <span
+                            title="Drag to reorder"
+                            aria-hidden="true"
+                            className="mt-1 select-none cursor-grab active:cursor-grabbing text-text-muted hover:text-accent font-mono text-sm leading-none px-1"
+                          >
+                            ⋮⋮
+                          </span>
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center gap-2 font-mono text-[11px] text-text-muted">
+                              <span className="text-accent font-semibold">{String(idx + 1).padStart(2, "0")}.</span>
+                              <span className="text-text-secondary uppercase">{project.category}</span>
+                              <span>•</span>
+                              <span>{project.year}</span>
+                              {project.featured && (
+                                <span className="px-1.5 py-0.5 text-[9px] bg-accent/15 text-accent border border-accent/30 rounded-xs uppercase">
+                                  Featured
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="font-serif text-lg text-text-primary">{project.title}</h4>
+                            <p className="text-xs text-text-muted line-clamp-1">{project.tagline}</p>
                           </div>
-                          <h4 className="font-serif text-lg text-text-primary">{project.title}</h4>
-                          <p className="text-xs text-text-muted line-clamp-1">{project.tagline}</p>
                         </div>
 
                         {/* Actions */}
                         <div className="flex items-center gap-2 shrink-0 font-mono text-xs">
+                          <div className="flex items-center border border-border-hairline rounded-xs overflow-hidden mr-1">
+                            <button
+                              type="button"
+                              onClick={() => reorderProjects(idx, idx - 1)}
+                              disabled={idx === 0}
+                              title="Move up"
+                              aria-label={`Move ${project.title} up`}
+                              className="px-2.5 py-1.5 hover:bg-surface-subtle hover:text-accent transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed border-r border-border-hairline"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => reorderProjects(idx, idx + 1)}
+                              disabled={idx === projects.length - 1}
+                              title="Move down"
+                              aria-label={`Move ${project.title} down`}
+                              className="px-2.5 py-1.5 hover:bg-surface-subtle hover:text-accent transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                            >
+                              ↓
+                            </button>
+                          </div>
                           <button
                             type="button"
                             onClick={() => startEdit(project)}

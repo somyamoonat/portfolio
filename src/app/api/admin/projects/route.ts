@@ -244,6 +244,60 @@ export async function PUT(request: Request) {
   }
 }
 
+// PATCH: Reorder projects by an ordered array of slugs
+export async function PATCH(request: Request) {
+  if (!verifyAuth(request)) {
+    return NextResponse.json({ success: false, error: "Unauthorized: Invalid PIN" }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const slugs: unknown = body?.slugs;
+
+    if (!Array.isArray(slugs) || slugs.some((s) => typeof s !== "string")) {
+      return NextResponse.json(
+        { success: false, error: "A valid array of project slugs is required" },
+        { status: 400 }
+      );
+    }
+
+    const projects = await readProjects();
+    const bySlug = new Map(projects.map((p) => [p.slug, p]));
+    const seen = new Set<string>();
+    const reordered: Project[] = [];
+
+    for (const slug of slugs) {
+      const project = bySlug.get(slug);
+      if (project && !seen.has(slug)) {
+        reordered.push(project);
+        seen.add(slug);
+      }
+    }
+
+    // Preserve any projects not included in slugs at the end
+    for (const project of projects) {
+      if (!seen.has(project.slug)) {
+        reordered.push(project);
+      }
+    }
+
+    const commitMessage = "chore(content): reorder projects [via admin]";
+    const result = await writeProjects(reordered, commitMessage);
+
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+
+    return NextResponse.json({
+      success: true,
+      projects: reordered,
+      committed: result.committed,
+    });
+  } catch (error) {
+    console.error("Error reordering projects:", error);
+    return NextResponse.json({ success: false, error: "Failed to reorder projects" }, { status: 500 });
+  }
+}
+
 // DELETE: Remove a project by slug
 export async function DELETE(request: Request) {
   if (!verifyAuth(request)) {
