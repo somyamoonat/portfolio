@@ -148,17 +148,17 @@ export function Header() {
           {/* Left Pill: Identity & Status */}
           <Link
             href="/"
-            className={`pointer-events-auto group ${pillSurfaceClass} px-4 py-2 inline-flex items-center gap-2.5 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-accent`}
+            className={`pointer-events-auto group ${pillSurfaceClass} px-4 py-2 inline-flex items-center gap-2.5 hover:border-border-strong hover:-translate-y-[0.5px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-accent`}
           >
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-text-primary group-hover:text-accent transition-colors">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-text-primary group-hover:text-accent transition-colors duration-300">
               {profileData.personal.name}
             </span>
             <span className="h-3.5 w-px bg-border-hairline" aria-hidden="true" />
-            <span className="text-xs text-text-secondary font-sans">
+            <span className="text-xs text-text-secondary font-sans transition-colors duration-300 group-hover:text-text-primary">
               Portfolio
             </span>
             <span
-              className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+              className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 transition-transform duration-300 group-hover:scale-125"
               aria-hidden="true"
             />
           </Link>
@@ -169,28 +169,42 @@ export function Header() {
             className={`pointer-events-auto relative flex items-center gap-0.5 font-mono text-[11px] uppercase tracking-wider text-text-secondary ${pillSurfaceClass} px-2 py-1.5`}
             onMouseLeave={() => setHoveredNav(null)}
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onMouseEnter={() => setHoveredNav(link.href)}
-                className="relative hover:text-text-primary transition-colors inline-flex items-center py-1.5 px-3.5 rounded-full focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                {hoveredNav === link.href && !shouldReduceMotion && (
-                  <motion.span
-                    layoutId="headerNavHover"
-                    className="absolute inset-0 bg-surface-subtle border border-border-hairline rounded-full -z-10"
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 28,
-                      mass: 0.6,
-                    }}
-                  />
-                )}
-                <span className="relative z-10">{link.label}</span>
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isHovered = hoveredNav === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onMouseEnter={() => setHoveredNav(link.href)}
+                  className={`relative transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center py-1.5 px-3.5 rounded-full focus-visible:outline-2 focus-visible:outline-accent ${
+                    isHovered ? "text-text-primary" : "hover:text-text-primary"
+                  }`}
+                >
+                  <AnimatePresence>
+                    {isHovered && !shouldReduceMotion && (
+                      <motion.span
+                        layoutId="headerNavHover"
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{
+                          layout: {
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 26,
+                            mass: 0.8,
+                          },
+                          opacity: { duration: 0.18, ease: "easeOut" },
+                          scale: { duration: 0.18, ease: "easeOut" },
+                        }}
+                        className="absolute inset-0 bg-surface-subtle border border-border-hairline rounded-full -z-10 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.06)]"
+                      />
+                    )}
+                  </AnimatePresence>
+                  <span className="relative z-10">{link.label}</span>
+                </a>
+              );
+            })}
           </nav>
 
           {/* Right Pill: Search, Theme Toggle & Nested Primary Action */}
@@ -200,12 +214,12 @@ export function Header() {
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="group font-mono text-[11px] text-text-muted hover:text-text-primary px-2 py-1 rounded-full hover:bg-surface-subtle transition-colors inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+              className="group font-mono text-[11px] text-text-muted hover:text-text-primary px-2.5 py-1 rounded-full hover:bg-surface-subtle transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
               aria-label="Search portfolio and quick actions (Cmd + K)"
               title="Quick Search & Commands (⌘K / Ctrl+K)"
             >
               <svg
-                className="w-3.5 h-3.5 text-text-muted group-hover:text-accent transition-colors"
+                className="w-3.5 h-3.5 text-text-muted group-hover:text-accent transition-colors duration-300"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -217,7 +231,7 @@ export function Header() {
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <kbd className="text-[10px] font-mono leading-none text-text-secondary">
+              <kbd className="text-[10px] font-mono leading-none text-text-secondary group-hover:text-text-primary transition-colors duration-300">
                 ⌘K
               </kbd>
             </button>
@@ -230,11 +244,16 @@ export function Header() {
               href={profileData.contact.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-0.5 rounded-full bg-text-primary text-canvas hover:bg-accent hover:text-on-accent px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider font-medium transition-colors inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent"
+              className="group ml-0.5 rounded-full bg-text-primary text-canvas hover:bg-accent hover:text-on-accent px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent"
               aria-label="View or download resume (opens in new tab)"
             >
               <span>Resume</span>
-              <span aria-hidden="true">→</span>
+              <span
+                className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5"
+                aria-hidden="true"
+              >
+                →
+              </span>
             </a>
           </div>
         </div>
