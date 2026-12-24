@@ -180,37 +180,5 @@
     "featured": true,
     "placeholder": false,
     "liveUrl": "https://lunexaedu.vercel.app/"
-  },
-  {
-    "slug": "moon-sweepers",
-    "title": "Moon Sweepers — Tactical Automation & Incremental Game",
-    "tagline": "Tactile incremental cleaning & automation mobile game built in Godot 4 / GDScript.",
-    "year": "2026",
-    "category": "Web Systems",
-    "role": "Game & Systems Programmer",
-    "problem": "Mobile games often rely on predatory mechanics and bloated engines rather than clean, tactile physics and responsive state management.",
-    "outcome": "Engineered an incremental cleaning and factory automation mobile game in Godot 4 with customized regolith gathering physics, modular upgrades, and responsive touch controls.",
-    "description": "A tactile incremental game built in Godot 4 for mobile devices. Features state-driven factory automation, asteroid regolith compression pipelines, and custom physics simulation.",
-    "highlights": [
-      "Implemented custom incremental economy and automation logic in GDScript with zero frame drops",
-      "Designed one-finger touch gesture interaction model for smooth mobile gameplay",
-      "Architected modular upgrade trees and persistent local save state serialization"
-    ],
-    "technologies": [
-      "Godot 4",
-      "GDScript",
-      "Game Architecture",
-      "Physics Simulation",
-      "Mobile Development"
-    ],
-    "images": [
-      {
-        "src": "/projects/moon-sweepers-1794893697069.webp",
-        "alt": "Moon Sweepers — Tactical Automation & Incremental Game application screenshot"
-      }
-    ],
-    "githubUrl": "https://github.com/somyamoonat/Moon-Sweepers-Android",
-    "featured": true,
-    "placeholder": false
   }
 ]
