@@ -1,17 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { profileData } from "@/content/profile";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ProjectManager } from "@/components/admin/ProjectManager";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from "motion/react";
 
 export function Header() {
+  const pathname = usePathname();
+  const isWorkRoute = pathname?.startsWith("/work");
+
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const [projectManagerOpen, setProjectManagerOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -25,6 +30,63 @@ export function Header() {
     restDelta: 0.001,
   });
 
+  const navLinks = useMemo(
+    () => [
+      { href: "/#work", sectionId: "work", label: "Work" },
+      { href: "/#about", sectionId: "about", label: "About" },
+      { href: "/#experience", sectionId: "experience", label: "Background" },
+      ...(profileData.testimonials.length > 0
+        ? [{ href: "/#endorsements", sectionId: "endorsements", label: "Endorsements" }]
+        : []),
+      { href: "/#writing", sectionId: "writing", label: "Writing" },
+      { href: "/#contact", sectionId: "contact", label: "Contact" },
+    ],
+    []
+  );
+
+  // Scroll-spy for homepage sections
+  useEffect(() => {
+    if (pathname !== "/") {
+      return;
+    }
+
+    const elements = navLinks
+      .map((link) => document.getElementById(link.sectionId))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.1, 0.25, 0.5, 0.75],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    const handleTopClear = () => {
+      if (window.scrollY < 260) {
+        setActiveSection(null);
+      }
+    };
+    window.addEventListener("scroll", handleTopClear, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleTopClear);
+    };
+  }, [pathname, navLinks]);
+
   useEffect(() => {
     const handleOpenAdmin = () => setProjectManagerOpen(true);
     const handleOpenCmd = () => setCommandPaletteOpen(true);
@@ -33,7 +95,7 @@ export function Header() {
     window.addEventListener("open-command-palette", handleOpenCmd);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && (e.shiftKey) && (e.key === "E" || e.key === "e")) {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "E" || e.key === "e")) {
         e.preventDefault();
         setProjectManagerOpen((prev) => !prev);
       } else if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
@@ -108,27 +170,28 @@ export function Header() {
     };
   }, [mobileMenuOpen]);
 
-  const navLinks = [
-    { href: "/#work", label: "Work" },
-    { href: "/#about", label: "About" },
-    { href: "/#experience", label: "Background" },
-    ...(profileData.testimonials.length > 0
-      ? [{ href: "/#endorsements", label: "Endorsements" }]
-      : []),
-    { href: "/#writing", label: "Writing" },
-    { href: "/#contact", label: "Contact" },
-  ];
-
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
     triggerRef.current?.focus();
   };
+
+  const currentIndicatorHref =
+    hoveredNav ??
+    (isWorkRoute
+      ? "/#work"
+      : activeSection
+        ? `/#${activeSection}`
+        : null);
 
   const pillSurfaceClass = `rounded-full border border-border-hairline backdrop-blur-md transition-all duration-300 ${
     scrolled
       ? "bg-surface/95 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.12)]"
       : "bg-surface/85 shadow-[0_4px_20px_-8px_rgba(0,0,0,0.06)]"
   }`;
+
+  const containerWidthClass = isWorkRoute
+    ? "max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12"
+    : "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8";
 
   return (
     <header
@@ -142,7 +205,7 @@ export function Header() {
         aria-hidden="true"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={containerWidthClass}>
         {/* Desktop 3-Pill Floating Navbar */}
         <div className="hidden lg:flex items-center justify-between gap-4">
           {/* Left Pill: Identity & Status */}
@@ -163,25 +226,32 @@ export function Header() {
             />
           </Link>
 
-          {/* Center Pill: Primary Navigation */}
+          {/* Center Pill: Primary Navigation with Scroll-Spy + Smooth Hover Glide */}
           <nav
             aria-label="Primary Navigation"
             className={`pointer-events-auto relative flex items-center gap-0.5 font-mono text-[11px] uppercase tracking-wider text-text-secondary ${pillSurfaceClass} px-2 py-1.5`}
             onMouseLeave={() => setHoveredNav(null)}
           >
             {navLinks.map((link) => {
-              const isHovered = hoveredNav === link.href;
+              const isHighlighted = currentIndicatorHref === link.href;
+              const isCurrentSection =
+                (isWorkRoute && link.sectionId === "work") ||
+                (!isWorkRoute && activeSection === link.sectionId);
+
               return (
                 <a
                   key={link.href}
                   href={link.href}
                   onMouseEnter={() => setHoveredNav(link.href)}
+                  aria-current={isCurrentSection ? "true" : undefined}
                   className={`relative transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] inline-flex items-center py-1.5 px-3.5 rounded-full focus-visible:outline-2 focus-visible:outline-accent ${
-                    isHovered ? "text-text-primary" : "hover:text-text-primary"
+                    isHighlighted
+                      ? "text-text-primary font-medium"
+                      : "hover:text-text-primary"
                   }`}
                 >
                   <AnimatePresence>
-                    {isHovered && !shouldReduceMotion && (
+                    {isHighlighted && !shouldReduceMotion && (
                       <motion.span
                         layoutId="headerNavHover"
                         initial={{ opacity: 0, scale: 0.94 }}
@@ -201,6 +271,9 @@ export function Header() {
                       />
                     )}
                   </AnimatePresence>
+                  {isHighlighted && shouldReduceMotion && (
+                    <span className="absolute inset-0 bg-surface-subtle border border-border-hairline rounded-full -z-10" />
+                  )}
                   <span className="relative z-10">{link.label}</span>
                 </a>
               );

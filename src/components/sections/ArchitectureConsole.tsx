@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Container, Heading } from "@/components/primitives";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 interface ArchitectureSnippet {
   id: string;
@@ -68,7 +68,7 @@ export function handleLandmarks(landmarks, gestureEngine, speechEngine) {
       { label: "Gateway", value: "Razorpay Webhooks" },
     ],
     explanation:
-      "Idempotent webhook handler verifying Razorpay cryptographic HMAC-SHA256 signatures before transitioning PostgreSQL order states via Prisma and dispatching confirmation emails through Resend.",
+      "Webhook handler verifying Razorpay HMAC-SHA256 signatures before updating PostgreSQL order states via Prisma and sending confirmation emails through Resend.",
     code: `// app/api/webhooks/razorpay/route.ts
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -92,7 +92,6 @@ export async function POST(req: Request) {
   if (event.event === "payment.captured") {
     const { order_id, id: payment_id } = event.payload.payment.entity;
 
-    // Idempotent state transition in PostgreSQL
     const order = await prisma.order.update({
       where: { razorpayOrderId: order_id },
       data: { status: "PAID", paymentId: payment_id },
@@ -105,41 +104,113 @@ export async function POST(req: Request) {
 }`,
   },
   {
-    id: "moon-sweepers",
-    tabLabel: "03 / Godot 4 State Loop",
-    project: "Moon Sweepers",
-    system: "Incremental Automation & Deterministic Ticks",
-    language: "gdscript",
+    id: "lost-and-found",
+    tabLabel: "03 / Campus Lost & Found",
+    project: "Campus Lost & Found Portal",
+    system: "Supabase Queries & Optimistic Updates",
+    language: "typescript",
     telemetry: [
-      { label: "Engine", value: "Godot 4" },
-      { label: "Language", value: "GDScript" },
-      { label: "Input", value: "Single-Thumb Touch" },
-      { label: "Persistence", value: "Serialized Save State" },
+      { label: "Frontend", value: "React 19 + TypeScript" },
+      { label: "State", value: "TanStack Query" },
+      { label: "Backend", value: "Supabase (RLS)" },
+      { label: "UI", value: "Radix + Tailwind v4" },
     ],
     explanation:
-      "Decoupled resource tick & regolith compression loop isolating physics sweeps from economy upgrades and crash-safe local state serialization for mobile sessions.",
-    code: `# scripts/economy_tick_manager.gd
-extends Node
+      "Filters campus lost-and-found listings in PostgreSQL through Supabase with row-level security, keeping searches fast by status, location, and claim reference code.",
+    code: `// src/lib/queries/items.ts
+import { supabase } from "@/lib/supabase";
 
-var regolith_stock: float = 0.0
-var compression_rate: float = 1.25
-var _tick_accumulator: float = 0.0
-const TICK_INTERVAL: float = 0.1
+export interface ItemFilters {
+  status?: "lost" | "found";
+  location?: string;
+  query?: string;
+}
 
-func _physics_process(delta: float) -> void:
-\t_tick_accumulator += delta
-\twhile _tick_accumulator >= TICK_INTERVAL:
-\t\t_tick_accumulator -= TICK_INTERVAL
-\t\t_advance_automation_step(TICK_INTERVAL)
+export async function fetchCampusItems(filters: ItemFilters) {
+  let req = supabase
+    .from("items")
+    .select("id, claim_code, title, category, location, status, photo_url, created_at")
+    .order("created_at", { ascending: false });
 
-func _advance_automation_step(step_dt: float) -> void:
-\tvar harvested := regolith_stock * compression_rate * step_dt
-\tif harvested > 0.0:
-\t\tregolith_stock = max(0.0, regolith_stock - harvested)
-\t\tcredits += harvested * upgrade_multiplier
-\t\temit_signal("credits_updated", credits)`,
+  if (filters.status) req = req.eq("status", filters.status);
+  if (filters.location) req = req.eq("location", filters.location);
+  if (filters.query?.trim()) {
+    const term = filters.query.trim();
+    req = req.or(\`title.ilike.%\${term}%,claim_code.ilike.%\${term}%\`);
+  }
+
+  const { data, error } = await req;
+  if (error) throw error;
+  return data;
+}`,
   },
 ];
+
+type TokenType = "comment" | "string" | "keyword" | "number" | "plain";
+
+const TOKEN_CLASSES: Record<TokenType, string> = {
+  comment: "text-text-muted italic",
+  string: "text-emerald-700 dark:text-emerald-400",
+  keyword: "text-accent font-medium",
+  number: "text-amber-700 dark:text-amber-400",
+  plain: "text-text-primary",
+};
+
+const KEYWORDS = new Set([
+  "import",
+  "export",
+  "from",
+  "async",
+  "await",
+  "function",
+  "interface",
+  "const",
+  "let",
+  "return",
+  "if",
+  "else",
+  "new",
+  "throw",
+  "null",
+  "true",
+  "false",
+]);
+
+function tokenizeLine(line: string): Array<{ type: TokenType; value: string }> {
+  const tokens: Array<{ type: TokenType; value: string }> = [];
+  const regex =
+    /(\/\/.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b([A-Za-z_]\w*)\b|\b(\d+(?:\.\d+)?)\b/g;
+
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ type: "plain", value: line.slice(lastIndex, match.index) });
+    }
+
+    if (match[1]) {
+      tokens.push({ type: "comment", value: match[1] });
+    } else if (match[2]) {
+      tokens.push({ type: "string", value: match[2] });
+    } else if (match[3]) {
+      tokens.push({
+        type: KEYWORDS.has(match[3]) ? "keyword" : "plain",
+        value: match[3],
+      });
+    } else if (match[4]) {
+      tokens.push({ type: "number", value: match[4] });
+    }
+
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < line.length) {
+    tokens.push({ type: "plain", value: line.slice(lastIndex) });
+  }
+
+  return tokens;
+}
 
 export function ArchitectureConsole() {
   const [activeTab, setActiveTab] = useState(SNIPPETS[0].id);
@@ -147,6 +218,11 @@ export function ArchitectureConsole() {
   const shouldReduceMotion = useReducedMotion();
 
   const currentSnippet = SNIPPETS.find((s) => s.id === activeTab) || SNIPPETS[0];
+
+  const highlightedLines = useMemo(
+    () => currentSnippet.code.split("\n").map((line) => tokenizeLine(line)),
+    [currentSnippet.code]
+  );
 
   const handleCopy = async () => {
     try {
@@ -171,14 +247,14 @@ export function ArchitectureConsole() {
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-text-muted mb-2">
                 <span className="text-accent font-medium">[ARCH-01]</span>
                 <span className="text-border-subtle">/</span>
-                <span>System Architecture & Code Patterns</span>
+                <span>System Architecture &amp; Code Patterns</span>
               </div>
               <Heading as="h3" size="lg">
                 Under the Hood: Engineering Decisions
               </Heading>
             </div>
             <p className="text-xs font-mono text-text-muted max-w-sm">
-              Code snippets showing browser-side hand tracking, payment webhook verification, and game loop timing.
+              Code snippets showing browser-side hand tracking, payment webhook verification, and campus item search queries.
             </p>
           </div>
         </FadeIn>
@@ -206,8 +282,11 @@ export function ArchitectureConsole() {
                         <motion.span
                           layoutId="activeSnippetIndicator"
                           className="absolute inset-0 bg-surface border border-border-strong rounded-xs shadow-xs"
-                          transition={{ type: "spring", stiffness: 400, damping: 28 }}
+                          transition={{ type: "spring", stiffness: 320, damping: 28, mass: 0.7 }}
                         />
+                      )}
+                      {isActive && shouldReduceMotion && (
+                        <span className="absolute inset-0 bg-surface border border-border-strong rounded-xs" />
                       )}
                       <span className="relative z-10">{snippet.tabLabel}</span>
                     </button>
@@ -218,7 +297,7 @@ export function ArchitectureConsole() {
               {/* Copy Code Button */}
               <div className="flex items-center gap-3 pt-2 sm:pt-0">
                 <span className="text-[10px] text-text-muted uppercase tracking-widest hidden md:inline-block">
-                  {currentSnippet.project}
+                  {currentSnippet.language}
                 </span>
                 <button
                   type="button"
@@ -232,30 +311,60 @@ export function ArchitectureConsole() {
               </div>
             </div>
 
-            {/* Telemetry Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border-hairline bg-surface-subtle/30 divide-x divide-border-hairline font-mono text-[10px]">
-              {currentSnippet.telemetry.map((t) => (
-                <div key={t.label} className="px-3.5 py-2">
-                  <span className="text-text-muted block text-[9px] uppercase tracking-wider">
-                    {t.label}
-                  </span>
-                  <span className="text-text-primary font-medium">{t.value}</span>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSnippet.id}
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* Telemetry Bar */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border-hairline bg-surface-subtle/30 divide-x divide-border-hairline font-mono text-[10px]">
+                  {currentSnippet.telemetry.map((t) => (
+                    <div key={t.label} className="px-3.5 py-2">
+                      <span className="text-text-muted block text-[9px] uppercase tracking-wider">
+                        {t.label}
+                      </span>
+                      <span className="text-text-primary font-medium">{t.value}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            {/* Explanation Note */}
-            <div className="px-4 py-2.5 border-b border-border-hairline/60 bg-surface text-xs text-text-secondary flex items-start gap-2">
-              <span className="text-accent font-mono text-[11px] shrink-0 mt-0.5">ℹ</span>
-              <p className="leading-relaxed font-sans text-[12px]">{currentSnippet.explanation}</p>
-            </div>
+                {/* Explanation Note */}
+                <div className="px-4 py-2.5 border-b border-border-hairline/60 bg-surface text-xs text-text-secondary flex items-start gap-2">
+                  <span className="text-accent font-mono text-[11px] shrink-0 mt-0.5">ℹ</span>
+                  <p className="leading-relaxed font-sans text-[12px]">{currentSnippet.explanation}</p>
+                </div>
 
-            {/* Code Body */}
-            <div className="relative p-4 sm:p-5 overflow-x-auto bg-canvas font-mono text-xs text-text-primary selection:bg-accent selection:text-on-accent max-h-[360px] overflow-y-auto">
-              <pre className="leading-relaxed">
-                <code>{currentSnippet.code}</code>
-              </pre>
-            </div>
+                {/* Syntax-Highlighted Code Body with Line Numbers */}
+                <div className="relative p-4 sm:p-5 overflow-x-auto bg-canvas font-mono text-xs selection:bg-accent selection:text-on-accent max-h-[380px] overflow-y-auto">
+                  <pre className="leading-relaxed">
+                    <code>
+                      {highlightedLines.map((tokens, lineIdx) => (
+                        <div key={lineIdx} className="flex">
+                          <span
+                            aria-hidden="true"
+                            className="w-8 pr-4 text-right select-none text-text-muted/45 tabular-nums shrink-0"
+                          >
+                            {lineIdx + 1}
+                          </span>
+                          <span className="whitespace-pre">
+                            {tokens.length === 0
+                              ? "\n"
+                              : tokens.map((tok, tokIdx) => (
+                                  <span key={tokIdx} className={TOKEN_CLASSES[tok.type]}>
+                                    {tok.value}
+                                  </span>
+                                ))}
+                          </span>
+                        </div>
+                      ))}
+                    </code>
+                  </pre>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </FadeIn>
       </Container>

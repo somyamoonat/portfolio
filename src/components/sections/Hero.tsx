@@ -1,10 +1,41 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { profileData } from "@/content/profile";
 import { Container, Section, Button } from "@/components/primitives";
 import { motion, useReducedMotion } from "motion/react";
+
+function LiveISTClock() {
+  const [time, setTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setTime(formatted);
+      } catch {
+        setTime(null);
+      }
+    };
+
+    update();
+    const id = window.setInterval(update, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <span className="hidden md:inline text-text-muted tabular-nums">
+      {time ? `BENGALURU · ${time} IST` : "BENGALURU · IST"}
+    </span>
+  );
+}
 
 export function Hero() {
   const { personal, socials, projects } = profileData;
@@ -100,7 +131,7 @@ export function Hero() {
               <span className="text-border-subtle hidden md:inline" aria-hidden="true">
                 ·
               </span>
-              <span className="hidden md:inline text-text-muted">BENGALURU · IST</span>
+              <LiveISTClock />
             </div>
           </motion.div>
 
@@ -145,7 +176,7 @@ export function Hero() {
                   <Button
                     variant="primary"
                     href="#contact"
-                    className="rounded-none"
+                    className="rounded-xs"
                   >
                     <span>GET IN TOUCH</span>
                     <span
@@ -159,7 +190,7 @@ export function Hero() {
                   <Button
                     variant="secondary"
                     href="#work"
-                    className="rounded-none"
+                    className="rounded-xs"
                   >
                     <span>SELECTED WORK</span>
                     <span className="text-text-muted select-none" aria-hidden="true">

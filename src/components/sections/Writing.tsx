@@ -25,10 +25,10 @@ export function Writing() {
               <span className="tracking-widest">Perspectives</span>
             </div>
             <Heading as="h2" size="xl">
-              Technical Writing & Insights
+              Case Studies &amp; Build Notes
             </Heading>
             <p className="mt-3 text-sm md:text-base text-text-secondary max-w-[65ch] leading-relaxed">
-              Engineering essays, architectural breakdowns, and implementation notes on applied computer vision and full-stack software.
+              Implementation notes and project write-ups covering browser-based computer vision and full-stack web applications.
             </p>
           </div>
         </FadeIn>

@@ -11,6 +11,74 @@ import { GitHubProjectsArchive } from "@/components/sections/GitHubProjectsArchi
 import { ArchitectureConsole } from "@/components/sections/ArchitectureConsole";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
+function ProjectPreview({ project }: { project: Project }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const shouldReduceMotion = useReducedMotion();
+  const images = project.images;
+
+  if (!images || images.length === 0) return null;
+
+  const safeIdx = activeIdx < images.length ? activeIdx : 0;
+  const current = images[safeIdx];
+
+  return (
+    <div className="space-y-2.5">
+      <Link
+        href={`/work/${project.slug}`}
+        className="block relative aspect-[16/10] w-full border border-border-hairline group-hover:border-border-strong overflow-hidden bg-surface-subtle rounded-xs transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-accent"
+        title={`Read case study for ${project.title}`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={current.src}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0.35 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0.35 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="(max-width: 1024px) 100vw, 460px"
+              className="object-cover object-top transition-transform duration-300 group-hover:scale-102"
+            />
+          </motion.div>
+        </AnimatePresence>
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface/95 via-surface/40 to-transparent p-2.5 flex items-center justify-between font-mono text-[10px] text-text-muted uppercase tracking-wider">
+          <span className="truncate max-w-[200px] text-text-secondary">{project.role}</span>
+          <span className="text-accent group-hover:underline">Case Dossier ↗</span>
+        </div>
+      </Link>
+
+      {images.length > 1 && (
+        <div className="flex items-center justify-between px-0.5 font-mono text-[10px] uppercase tracking-wider text-text-muted">
+          <div className="flex items-center gap-1.5" role="group" aria-label={`${project.title} preview switcher`}>
+            {images.map((img, i) => (
+              <button
+                key={img.src}
+                type="button"
+                onClick={() => setActiveIdx(i)}
+                aria-label={`Show screenshot ${i + 1} of ${images.length}`}
+                aria-pressed={i === safeIdx}
+                className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                  i === safeIdx
+                    ? "w-5 bg-accent"
+                    : "w-1.5 bg-border-strong/60 hover:bg-text-secondary"
+                }`}
+              />
+            ))}
+          </div>
+          <span className="tabular-nums">
+            {String(safeIdx + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SelectedWork() {
   const [projects, setProjects] = useState<Project[]>(profileData.projects);
 
@@ -64,18 +132,27 @@ export function SelectedWork() {
       <Container>
         {/* Section Header */}
         <FadeIn>
-          <div className="mb-10 md:mb-12">
-            <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-wider text-text-muted mb-3">
-              <span className="text-text-secondary font-medium">01</span>
-              <span className="text-border-subtle">/</span>
-              <span className="tracking-widest">Selected Work</span>
+          <div className="mb-10 md:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-wider text-text-muted mb-3">
+                <span className="text-text-secondary font-medium">01</span>
+                <span className="text-border-subtle">/</span>
+                <span className="tracking-widest">Selected Work</span>
+              </div>
+              <Heading as="h2" size="xl">
+                Featured Systems &amp; Architecture
+              </Heading>
+              <p className="mt-3 text-sm md:text-base text-text-secondary max-w-[65ch] leading-relaxed">
+                Selected web applications, browser-based computer vision tools, and interactive projects from my GitHub repositories.
+              </p>
             </div>
-            <Heading as="h2" size="xl">
-              Featured Systems & Architecture
-            </Heading>
-            <p className="mt-3 text-sm md:text-base text-text-secondary max-w-[65ch] leading-relaxed">
-              Selected web applications, browser-based computer vision tools, and interactive projects from my GitHub repositories.
-            </p>
+            <Link
+              href="/work"
+              className="shrink-0 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-text-secondary hover:text-accent border border-border-hairline hover:border-accent bg-surface px-3.5 py-2 rounded-xs transition-colors"
+            >
+              <span>Full Archive</span>
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </FadeIn>
 
@@ -262,26 +339,10 @@ export function SelectedWork() {
                       </div>
                     </div>
 
-                    {/* Right: Architectural Framed Preview with Clickable Link */}
+                    {/* Right: Architectural Framed Preview with Multi-Shot Switcher */}
                     {previewImage && (
                       <div className="lg:col-span-5 mt-3 lg:mt-0">
-                        <Link
-                          href={`/work/${project.slug}`}
-                          className="block relative aspect-[16/10] w-full border border-border-hairline group-hover:border-border-strong overflow-hidden bg-surface-subtle rounded-xs transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-accent"
-                          title={`Read case study for ${project.title}`}
-                        >
-                          <Image
-                            src={previewImage.src}
-                            alt={previewImage.alt}
-                            fill
-                            sizes="(max-width: 1024px) 100vw, 460px"
-                            className="object-cover object-top transition-transform duration-300 group-hover:scale-102"
-                          />
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface/95 via-surface/40 to-transparent p-2.5 flex items-center justify-between font-mono text-[10px] text-text-muted uppercase tracking-wider">
-                            <span className="truncate max-w-[200px] text-text-secondary">{project.role}</span>
-                            <span className="text-accent group-hover:underline">Case Dossier ↗</span>
-                          </div>
-                        </Link>
+                        <ProjectPreview project={project} />
                       </div>
                     )}
                   </div>

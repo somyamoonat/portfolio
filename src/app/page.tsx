@@ -14,13 +14,13 @@ import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "Somya Moonat — Full-Stack Developer & ML Engineer",
+  title: "Somya Moonat — CS Undergrad · Full-Stack & ML Systems",
   description: profileData.personal.statement,
   alternates: {
     canonical: `https://${profileData.personal.domain}`,
   },
   openGraph: {
-    title: "Somya Moonat — Full-Stack Developer & ML Engineer",
+    title: "Somya Moonat — CS Undergrad · Full-Stack & ML Systems",
     description: profileData.personal.statement,
     url: `https://${profileData.personal.domain}`,
     images: [
@@ -28,13 +28,13 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: `${profileData.personal.name} — ${profileData.personal.primaryRole}`,
+        alt: `${profileData.personal.name} — CS Undergrad · Full-Stack & ML Systems`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Somya Moonat — Full-Stack Developer & ML Engineer",
+    title: "Somya Moonat — CS Undergrad · Full-Stack & ML Systems",
     description: profileData.personal.statement,
     images: ["/og-image.png"],
   },

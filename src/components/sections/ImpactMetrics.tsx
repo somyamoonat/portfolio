@@ -1,9 +1,65 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { profileData } from "@/content/profile";
 import { Container } from "@/components/primitives";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+
+function AnimatedMetricValue({ value }: { value: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const shouldReduceMotion = useReducedMotion();
+
+  const match = value.match(/^([^0-9]*)([0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+  const [displayValue, setDisplayValue] = useState(value);
+
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion || !match) {
+      return;
+    }
+
+    const prefix = match[1];
+    const numStr = match[2];
+    const suffix = match[3];
+    const hasComma = numStr.includes(",");
+    const target = Number(numStr.replace(/,/g, ""));
+
+    if (!Number.isFinite(target)) return;
+
+    const durationMs = 750;
+    const startTime = performance.now();
+    let frameId = 0;
+
+    const step = (now: number) => {
+      const progress = Math.min((now - startTime) / durationMs, 1);
+      // Cubic ease-out for crisp landing
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(target * eased);
+      const formatted = hasComma ? current.toLocaleString("en-US") : String(current);
+      setDisplayValue(`${prefix}${formatted}${suffix}`);
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      } else {
+        setDisplayValue(value);
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInView, shouldReduceMotion, value]);
+
+  return (
+    <div
+      ref={ref}
+      className="font-serif text-3xl sm:text-4xl text-text-primary tracking-tight font-normal leading-none tabular-nums"
+    >
+      {displayValue}
+    </div>
+  );
+}
 
 export function ImpactMetrics() {
   const { metrics } = profileData;
@@ -36,9 +92,7 @@ export function ImpactMetrics() {
               >
                 <div>
                   <div className="flex items-baseline justify-between gap-2 mb-1">
-                    <div className="font-serif text-3xl sm:text-4xl text-text-primary tracking-tight font-normal leading-none">
-                      {metric.value}
-                    </div>
+                    <AnimatedMetricValue value={metric.value} />
                     <span className="font-mono text-[10px] uppercase tracking-widest text-accent font-semibold">
                       [{String(idx + 1).padStart(2, "0")}]
                     </span>
