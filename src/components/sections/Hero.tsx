@@ -7,7 +7,7 @@ import { Container, Section, Button } from "@/components/primitives";
 import { motion, useReducedMotion } from "motion/react";
 
 export function Hero() {
-  const { personal, contact, socials, projects } = profileData;
+  const { personal, socials, projects } = profileData;
   const shouldReduceMotion = useReducedMotion();
 
   const featuredProject =
@@ -164,19 +164,6 @@ export function Hero() {
                     <span>SELECTED WORK</span>
                     <span className="text-text-muted select-none" aria-hidden="true">
                       ↓
-                    </span>
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    href={contact.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-none border border-border-hairline hover:border-accent"
-                  >
-                    <span>RESUME</span>
-                    <span className="text-text-muted select-none" aria-hidden="true">
-                      ↗
                     </span>
                   </Button>
                 </div>

@@ -104,7 +104,7 @@ export function Contact() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
               </span>
-              <span>{personal.location} · {personal.status.statusText}</span>
+              <span>{personal.location} · Open to internships &amp; collabs</span>
             </div>
 
             <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-wider text-text-muted mb-3">

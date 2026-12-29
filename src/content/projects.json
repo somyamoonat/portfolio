@@ -1,31 +1,30 @@
 [
   {
     "slug": "sign-to-voice",
-    "title": "Sign Language Interpreter — Real-Time ASL to Voice Engine",
-    "tagline": "Real-time computer vision system translating ASL hand gestures into spoken voice on-device.",
+    "title": "Sign-to-Voice Interpreter",
+    "tagline": "Browser-based ASL gesture interpreter using hand-landmark tracking and the Web Speech API.",
     "year": "2026",
     "category": "Computer Vision",
-    "role": "Computer Vision & Systems Developer",
-    "problem": "Sign language translation tools often suffer from high cloud latency, require specialized sensory hardware, or compromise user privacy by streaming continuous video to external servers.",
-    "outcome": "Developed an accessible, browser-native ASL interpreter that translates webcam video into live captions and synthesized speech at 30-60 FPS with sub-20ms latency directly on client hardware.",
-    "description": "An accessibility-first computer vision system that translates American Sign Language (ASL) gestures into real-time captions and natural spoken voice. The entire pipeline executes locally in the browser over WebAssembly and WebGL with zero cloud GPU streaming.",
+    "role": "Developer",
+    "problem": "Most sign language tools depend on external servers or special hardware, which adds delay and sends webcam video off the user's device.",
+    "outcome": "Built a browser-based ASL interpreter that turns webcam input into live captions and spoken output at 30–60 FPS with ~12ms real-time inference latency directly on the user's device.",
+    "description": "A web app built with JavaScript that tracks 21 hand landmarks from a standard webcam using MediaPipe Hands, classifies conversational ASL signs, and reads them aloud with the browser's Web Speech API—no backend server or API keys required.",
     "highlights": [
-      "Achieved ~12ms on-device inference using browser-native WebAssembly and WebGL execution",
-      "Integrated Web Speech Synthesis API for instantaneous voice translation synchronized with gesture detection",
-      "Engineered continuous landmark tracking pipeline maintaining high accuracy under varying webcam lighting"
+      "Runs locally in the browser with ~12ms real-time inference latency and no video uploaded to a server",
+      "Tracks 21 3D hand landmarks for single-hand, two-hand, and motion-based conversational signs",
+      "Uses the Web Speech API for built-in voice output across multiple accents, with an in-app ASL reference guide"
     ],
     "technologies": [
       "JavaScript",
-      "Computer Vision",
-      "WebAssembly",
-      "WebGL",
-      "Speech Synthesis",
+      "MediaPipe Hands",
+      "Web Speech API",
+      "HTML5 / CSS3",
       "Accessibility"
     ],
     "images": [
       {
         "src": "/projects/sign-to-voice-1794892536325.webp",
-        "alt": "Sign Language Interpreter — Real-Time ASL to Voice Engine application screenshot"
+        "alt": "Sign-to-Voice Interpreter application screenshot"
       }
     ],
     "githubUrl": "https://github.com/somyamoonat/Sign-to-Voice-",
@@ -35,33 +34,38 @@
   },
   {
     "slug": "lost-and-found-portal-for-college",
-    "title": "lost and found portal for college",
-    "tagline": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
+    "title": "Campus Lost & Found Portal",
+    "tagline": "A web app that lets college students report lost or found items, search campus listings, and claim misplaced belongings.",
     "year": "2026",
     "category": "Web Systems",
-    "role": "Lead Developer",
-    "problem": "Engineered lost-and-found-portal to solve key technical challenges in full-stack.",
-    "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
-    "description": "A simple, fast campus lost-and-found platform to reconnect students with misplaced items across university spaces.",
+    "role": "Full-Stack Developer",
+    "problem": "Misplaced items on campus usually get buried in noisy chat groups, making it hard for students to tell what was actually found or where to pick it up.",
+    "outcome": "Shipped a live TypeScript and React portal backed by Supabase so students can post reports with photos, filter found items by category or location, and track claims with reference codes.",
+    "description": "Campus Lost & Found Portal gives students one searchable place to report misplaced belongings and browse items turned in across university buildings. Posts stay organized with status tracking, photo uploads, and claim reference codes backed by Supabase so items get back to their owners faster.",
     "highlights": [
-      "Developed using TypeScript with defensive software practices and robust test suites",
-      "Maintained public repository with clean commits and documentation"
+      "Built with React 19, TypeScript, React Router, TanStack Query, and Tailwind CSS v4",
+      "Uses Supabase for authentication, PostgreSQL with row-level security, image storage, and realtime updates",
+      "Includes accessible Radix UI dialogs, tabs, and claim reference codes for tracking item handoffs"
     ],
     "technologies": [
-      "TypeScript"
+      "TypeScript",
+      "React",
+      "Vite",
+      "Supabase",
+      "Tailwind CSS"
     ],
     "images": [
       {
         "src": "/projects/lost-and-found-portal-for-colleg-1797484132239.webp",
-        "alt": "lost and found portal for college application screenshot"
+        "alt": "Campus Lost & Found Portal application screenshot"
       },
       {
         "src": "/projects/lost-and-found-portal-for-colleg-1797484147957.webp",
-        "alt": "lost and found portal for college application screenshot"
+        "alt": "Campus Lost & Found Portal application screenshot"
       },
       {
         "src": "/projects/lost-and-found-portal-for-colleg-1797484181073.webp",
-        "alt": "lost and found portal for college application screenshot"
+        "alt": "Campus Lost & Found Portal application screenshot"
       }
     ],
     "githubUrl": "https://github.com/somyamoonat/lost-and-found-portal",
@@ -112,19 +116,22 @@
   {
     "slug": "parking-3d",
     "title": "Parking 3D",
-    "tagline": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
+    "tagline": "A browser-based sliding-block puzzle game with a minimax solver across 5 tabletop boards.",
     "year": "2026",
-    "category": "Full-Stack",
-    "role": "Lead Developer",
-    "problem": "Engineered Parking-3D to solve key technical challenges in full-stack.",
-    "outcome": "Published on GitHub with clean modular code, automated pipelines, and full documentation.",
-    "description": "Slide cars to clear the grid and race an AI opponent across 5 tabletop boards.",
+    "category": "Web Systems",
+    "role": "Developer",
+    "problem": "Wanted to build an interactive 3D sliding-block puzzle in the browser where players can slide vehicles along a grid and compare moves against a solver.",
+    "outcome": "Built a playable 6×6 browser-based sliding-block puzzle game featuring 5 tabletop boards, smooth vehicle sliding rules, and a minimax solver.",
+    "description": "A browser-based sliding-block puzzle game built in JavaScript where players slide cars to clear a 6×6 grid across 5 tabletop boards, complete with a minimax solver.",
     "highlights": [
-      "Developed using JavaScript with defensive software practices and robust test suites",
-      "Maintained public repository with clean commits and documentation"
+      "Built with JavaScript and Vite for direct browser play across 5 6×6 tabletop boards",
+      "Enforces grid bounds, non-overlapping stalls, and bumper-to-bumper sliding collisions",
+      "Includes a minimax solver to compare player moves against automated solutions"
     ],
     "technologies": [
-      "JavaScript"
+      "JavaScript",
+      "Vite",
+      "HTML5 / CSS3"
     ],
     "images": [
       {
@@ -138,42 +145,38 @@
   },
   {
     "slug": "lunexa-learning-platform",
-    "title": "Lunexa — Peer-to-Peer Smart Learning Platform",
-    "tagline": "Interactive collaborative learning web platform with clean responsive architecture.",
+    "title": "Lunexa — Peer-to-Peer Learning Platform",
+    "tagline": "A JavaScript web platform connecting school students with college mentors for live sessions, batch classes, and doubt solving.",
     "year": "2026",
     "category": "Full-Stack",
-    "role": "Frontend & Systems Developer",
-    "problem": "Students require clean, distraction-free study environments that facilitate peer exchange and structured subject indexing.",
-    "outcome": "Built a lightweight peer-to-peer learning platform with responsive layout, semantic navigation, and multi-device optimization.",
-    "description": "A collaborative educational web platform facilitating peer-to-peer knowledge sharing, study scheduling, and learning material curation.",
+    "role": "Developer",
+    "problem": "School students often have trouble finding approachable mentors for quick doubt solving, exam prep, and structured study help outside class.",
+    "outcome": "Built and deployed a live web app where students can browse mentors, join batch classes, and schedule 1:1 learning sessions on mobile or desktop.",
+    "description": "Lunexa is a JavaScript web app that connects school students with college mentors for live 1:1 sessions, batch classes, and doubt solving. Built with HTML, CSS, and JavaScript, it keeps mentor discovery, session scheduling, and student workflows simple across phone and desktop screens.",
     "highlights": [
-      "Engineered responsive, accessible UI with zero layout shifts and optimized asset loading",
-      "Implemented client-side search and tag-based filtering for instant resource retrieval",
-      "Structured modular architecture allowing seamless cloud deployment on Netlify and Vercel"
+      "Built with JavaScript, HTML, and CSS and deployed on Vercel and Netlify",
+      "Supports browsing mentors, batch classes, and 1:1 doubt-solving sessions",
+      "Works across desktop and mobile screen sizes with simple navigation"
     ],
     "technologies": [
-      "JavaScript",
-      "HTML5",
-      "CSS3",
-      "Responsive Design",
-      "Web Performance"
+      "JavaScript"
     ],
     "images": [
       {
         "src": "/projects/lunexa-learning-platform-1794893484130.webp",
-        "alt": "Lunexa — Peer-to-Peer Smart Learning Platform application screenshot"
+        "alt": "Lunexa — Peer-to-Peer Learning Platform application screenshot"
       },
       {
         "src": "/projects/lunexa-learning-platform-1794893584450.webp",
-        "alt": "Lunexa — Peer-to-Peer Smart Learning Platform application screenshot"
+        "alt": "Lunexa — Peer-to-Peer Learning Platform application screenshot"
       },
       {
         "src": "/projects/lunexa-learning-platform-1794893534728.webp",
-        "alt": "Lunexa — Peer-to-Peer Smart Learning Platform application screenshot"
+        "alt": "Lunexa — Peer-to-Peer Learning Platform application screenshot"
       },
       {
         "src": "/projects/lunexa-learning-platform-1794893507809.webp",
-        "alt": "Lunexa — Peer-to-Peer Smart Learning Platform application screenshot"
+        "alt": "Lunexa — Peer-to-Peer Learning Platform application screenshot"
       }
     ],
     "githubUrl": "https://github.com/somyamoonat/Lunexa-",

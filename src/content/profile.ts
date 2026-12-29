@@ -142,9 +142,9 @@ export const profileData: Profile = {
     name: "Somya Moonat",
     domain: "somyamoonat.tech",
     primaryRole: "Full-Stack Developer & ML Engineer",
-    heroEyebrowRole: "FULL-STACK DEVELOPER & ML ENGINEER",
+    heroEyebrowRole: "CS UNDERGRAD · FULL-STACK & ML SYSTEMS",
     heroSubline:
-      "Full-stack web developer and machine learning engineer focused on practical software, clean architecture, and reliable systems.",
+      "Building real-time sign-to-voice web tools, full-stack applications, and interactive browser projects.",
     heroFocusItems: [
       "Full-Stack Web Development",
       "Machine Learning Systems",
@@ -161,17 +161,17 @@ export const profileData: Profile = {
       statusText: "1st-Year B.Tech CS (AI & ML) • Open to internships & collabs",
     },
     bioShort:
-      "1st-year CS (AI & ML) undergraduate building full-stack web applications and applied machine learning systems.",
+      "Building full-stack web apps, real-time browser tools, and applied machine learning projects.",
     bioLong: [
-      "I am a 1st-year B.Tech Computer Science (AI & ML) undergraduate at Bosscoder School of Technology in Bengaluru, focused on the intersection of modern web systems, computer vision, and applied machine learning.",
-      "I value architectural clarity: reliable data pipelines, defensive programming, clean TypeScript/Python interfaces, and shipping practical software without unnecessary abstractions.",
+      "I build practical software across the web stack—from full-stack apps with Next.js and TypeScript to browser-based computer vision tools that run directly on your device.",
+      "I prefer straightforward code over unnecessary abstractions: readable interfaces, clear data models, and shipping projects I can actually test and share.",
     ],
     statement:
-      "1st-year CS (AI & ML) undergraduate building reliable full-stack web applications and applied machine learning systems.",
+      "Building full-stack web apps, real-time browser tools, and applied machine learning projects.",
     currently: [
-      "1st-year B.Tech CSE (AI & ML) undergraduate at Bosscoder School of Technology (Class of 2030)",
-      "Building full-stack web apps with Next.js & TypeScript and on-device computer vision pipelines",
-      "Open to software & ML internships, hackathons, and open-source collaborations",
+      "Refining browser-based computer vision and speech synthesis tools with JavaScript and MediaPipe",
+      "Shipping full-stack web apps with Next.js, React, TypeScript, and Supabase / PostgreSQL",
+      "Open to software and ML internships, hackathons, and open-source collaborations",
     ],
     photo: "/portrait.webp",
   },
@@ -225,7 +225,7 @@ export const profileData: Profile = {
     {
       value: "1,000+",
       label: "Spatial Images Labeled",
-      description: "Custom dataset curated with bounding box & semantic masks for object detection models.",
+      description: "Custom dataset curated with bounding box and semantic masks for object detection models.",
     },
     {
       value: "12%",
@@ -233,14 +233,9 @@ export const profileData: Profile = {
       description: "Measured improvement in model validation precision by eliminating spatial label noise.",
     },
     {
-      value: "< 50ms",
-      label: "Minimax Decision Latency",
-      description: "Deterministic alpha-beta game tree execution evaluated in pure client-side JavaScript.",
-    },
-    {
-      value: "100%",
-      label: "Automated Document Pipeline",
-      description: "Server-side headless PDF generation pipeline built with Python and WeasyPrint.",
+      value: "~12ms",
+      label: "Real-Time Inference Latency",
+      description: "On-device hand-landmark tracking and gesture classification running locally in the browser.",
     },
   ],
 
@@ -289,8 +284,6 @@ export const profileData: Profile = {
         "On-Device Inference",
         "Web Speech Synthesis",
         "Payment Integrations (Razorpay)",
-        "Automated Document Pipelines",
-        "WeasyPrint",
       ],
     },
   ],
@@ -305,12 +298,12 @@ export const profileData: Profile = {
       location: "Bengaluru, KA",
       type: "Projects & Open Source",
       summary:
-        "Designing, building, and shipping browser-native computer vision tools, full-stack Next.js applications, and interactive software alongside 1st-year CS (AI & ML) studies.",
+        "Designing, building, and shipping browser-based computer vision tools, full-stack web apps, and interactive browser projects alongside my coursework.",
       bullets: [
-        "Architected Sign-to-Voice, an accessibility computer vision engine running real-time ASL hand gesture tracking and speech synthesis over WebAssembly and WebGL with sub-20ms on-device latency.",
-        "Developed The Crochet Diaryy, a full-stack e-commerce platform using Next.js 15 App Router, Prisma ORM, PostgreSQL, NextAuth.js v5, and Razorpay checkout.",
-        "Built Lunexa, a responsive peer-to-peer collaborative learning web platform focused on clean indexing and zero layout shift.",
-        "Programmed Moon Sweepers, an incremental automation mobile game built in Godot 4 and GDScript with custom touch mechanics and serialization.",
+        "Built Sign-to-Voice, a browser-based ASL interpreter using JavaScript, MediaPipe hand-landmark tracking, and the Web Speech API with ~12ms real-time inference latency.",
+        "Built Campus Lost & Found Portal with React, TypeScript, and Supabase so students can report, search, and claim misplaced items across campus.",
+        "Developed The Crochet Diaryy, a full-stack e-commerce site using Next.js 15 App Router, Prisma ORM, PostgreSQL, NextAuth.js v5, and Razorpay checkout.",
+        "Built Lunexa in JavaScript to connect school students with college mentors for live 1:1 sessions, batch classes, and doubt solving.",
       ],
       placeholder: false,
     },
@@ -355,12 +348,12 @@ export const profileData: Profile = {
   articles: [
     {
       slug: "realtime-asl-gesture-interpretation",
-      title: "Sub-20ms On-Device ASL Interpretation: Bridging WebAssembly, WebGL & Speech Synthesis",
+      title: "~12ms On-Device ASL Interpretation: MediaPipe Hand Tracking & Web Speech API",
       description:
-        "Architecting browser-native computer vision pipelines with client-side landmark tracking and zero-latency synthesized voice output without external GPU servers.",
+        "Running hand-landmark tracking and gesture classification directly in the browser with JavaScript and speaking results via the Web Speech API.",
       publishedAt: "November 2026",
       readTime: "6 min read",
-      tags: ["WebAssembly", "WebGL", "Computer Vision", "Accessibility"],
+      tags: ["JavaScript", "MediaPipe Hands", "Web Speech API", "Accessibility"],
       platform: "Case Study",
       url: "/work/sign-to-voice",
       placeholder: false,

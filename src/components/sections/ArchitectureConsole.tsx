@@ -22,45 +22,36 @@ interface ArchitectureSnippet {
 const SNIPPETS: ArchitectureSnippet[] = [
   {
     id: "sign-to-voice",
-    tabLabel: "01 / ASL Wasm Engine",
+    tabLabel: "01 / Sign-to-Voice",
     project: "Sign-to-Voice",
-    system: "Client-Side Computer Vision & Speech Synthesis",
-    language: "typescript",
+    system: "Browser Hand Tracking & Web Speech API",
+    language: "javascript",
     telemetry: [
-      { label: "Execution", value: "WebAssembly / WebGL" },
-      { label: "Target FPS", value: "30-60 FPS Native" },
-      { label: "Cloud GPU Cost", value: "$0.00 / user" },
-      { label: "Latency", value: "~12ms on-device" },
+      { label: "Execution", value: "Browser JS + MediaPipe" },
+      { label: "Target FPS", value: "30–60 FPS Webcam" },
+      { label: "Server Calls", value: "None (on-device)" },
+      { label: "Latency", value: "~12ms inference" },
     ],
     explanation:
-      "Representative client-side inference pattern processing continuous webcam frames locally via WebAssembly hand landmarks, mapping gesture topology to vocabulary tokens, and dispatching speech via Web Speech Synthesis with zero server round-trip.",
-    code: `// Real-time ASL hand gesture inference loop on client hardware
-export async function processVideoFrame(
-  video: HTMLVideoElement,
-  detector: HandLandmarker,
-  synthesizer: SpeechSynthesis
-): Promise<TranslationResult | null> {
-  const timestamp = performance.now();
-  const detection = await detector.detectForVideo(video, timestamp);
+      "Runs directly in the browser with JavaScript, MediaPipe hand-landmark tracking (21 3D points per hand), and the Web Speech API. Video frames stay local on the device and recognized signs are spoken through window.speechSynthesis without a backend server.",
+    code: `// Real-time hand tracking & speech output in the browser (JavaScript)
+export function handleLandmarks(landmarks, gestureEngine, speechEngine) {
+  const start = performance.now();
+  if (!landmarks || landmarks.length === 0) return null;
 
-  if (!detection.landmarks || detection.landmarks.length === 0) {
-    return null;
+  // 21 normalized 3D hand landmarks from MediaPipe Hands
+  const sign = gestureEngine.classify(landmarks);
+
+  if (sign && sign !== gestureEngine.lastSign) {
+    gestureEngine.lastSign = sign;
+
+    // Speak the recognized sign locally via Web Speech API
+    const utterance = new SpeechSynthesisUtterance(sign);
+    speechEngine.synth?.speak(utterance);
+
+    return { sign, latencyMs: performance.now() - start };
   }
 
-  // 21 normalized 3D hand coordinates (x, y, z)
-  const landmarks = detection.landmarks[0];
-  const gestureToken = classifyGestureTopology(landmarks, {
-    confidenceThreshold: 0.88,
-    normalizeOrientation: true,
-  });
-
-  if (gestureToken && gestureToken !== previousToken) {
-    // Zero cloud GPU streaming; instantaneous voice dispatch
-    const utterance = new SpeechSynthesisUtterance(gestureToken.spokenText);
-    utterance.rate = 1.05;
-    synthesizer.speak(utterance);
-    return { token: gestureToken.label, latencyMs: performance.now() - timestamp };
-  }
   return null;
 }`,
   },
@@ -187,7 +178,7 @@ export function ArchitectureConsole() {
               </Heading>
             </div>
             <p className="text-xs font-mono text-text-muted max-w-sm">
-              Core architectural patterns demonstrating client-side inference, idempotent API webhooks, and deterministic state loops.
+              Code snippets showing browser-side hand tracking, payment webhook verification, and game loop timing.
             </p>
           </div>
         </FadeIn>

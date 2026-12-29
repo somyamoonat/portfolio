@@ -18,7 +18,7 @@ export function ImpactMetrics() {
     >
       <Container>
         <FadeIn>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border-hairline">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border-hairline">
             {metrics.map((metric, idx) => (
               <motion.div
                 key={metric.label}

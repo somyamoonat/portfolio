@@ -74,7 +74,7 @@ export function SelectedWork() {
               Featured Systems & Architecture
             </Heading>
             <p className="mt-3 text-sm md:text-base text-text-secondary max-w-[65ch] leading-relaxed">
-              Selected production builds, distributed architectures, and machine learning implementations exploring concrete technical trade-offs.
+              Selected web applications, browser-based computer vision tools, and interactive projects from my GitHub repositories.
             </p>
           </div>
         </FadeIn>
