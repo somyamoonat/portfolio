@@ -1190,13 +1190,17 @@ export function ProjectManager({ isOpen, onClose, embedded = false }: ProjectMan
                 {/* Personal Portrait Photo Manager (Private Admin Only) */}
                 <div className="p-4 border border-border-hairline bg-surface-subtle/50 rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-15 border border-border-strong bg-surface overflow-hidden shrink-0 rounded-xs">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={portraitCacheBust ? `/portrait.webp?t=${portraitCacheBust}` : "/portrait.webp"}
-                        alt="Current portfolio portrait"
-                        className="w-full h-full object-cover grayscale"
-                      />
+                    <div className="w-12 h-15 border border-border-strong bg-surface overflow-hidden shrink-0 rounded-xs flex items-center justify-center font-serif text-lg text-text-muted">
+                      {portraitCacheBust ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={`/portrait.webp?t=${portraitCacheBust}`}
+                          alt="Current portfolio portrait"
+                          className="w-full h-full object-cover grayscale"
+                        />
+                      ) : (
+                        <span aria-hidden="true">SM</span>
+                      )}
                     </div>
                     <div>
                       <div className="font-mono text-[11px] uppercase tracking-wider text-text-primary font-semibold">

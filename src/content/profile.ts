@@ -173,7 +173,6 @@ export const profileData: Profile = {
       "Shipping full-stack web apps with Next.js, React, TypeScript, and Supabase / PostgreSQL",
       "Open to software and ML internships, hackathons, and open-source collaborations",
     ],
-    photo: "/portrait.webp",
   },
 
   contact: {

@@ -251,7 +251,7 @@ export function Hero() {
 
               {/* Identity Strip */}
               <div className="p-5 border-b border-border-hairline flex items-center gap-4">
-                {personal.photo && (
+                {personal.photo ? (
                   <div className="relative w-16 h-20 shrink-0 border border-border-subtle overflow-hidden bg-surface-subtle">
                     <Image
                       src={personal.photo}
@@ -261,6 +261,16 @@ export function Hero() {
                       priority
                       className="object-cover object-center grayscale contrast-110"
                     />
+                  </div>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-16 h-16 shrink-0 border border-border-subtle bg-surface-subtle flex items-center justify-center font-serif text-3xl tracking-tight text-text-primary select-none"
+                  >
+                    {personal.name
+                      .split(" ")
+                      .map((part) => part[0])
+                      .join("")}
                   </div>
                 )}
                 <div className="min-w-0">
